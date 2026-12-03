@@ -1016,6 +1016,64 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
     <p class="note" style="margin-top:10px">切分邊界＝決定書抬頭頁；姓名取自「復審人／再申訴人／申訴人／申請人」欄，去識別化字元照抄。<b>下載前請核對姓名清單</b>；同名自動加 _2 流水號。下載檔（含單案）均為密碼加密 ZIP（zip 傳統加密），Windows 檔案總管、7-Zip 解壓時輸入密碼即可；中文檔名帶 UTF-8 標記。密碼不保存、不外傳。</p>
   </div>
 </div></section>
+<!-- ============ 立法院提案下載器 ============ -->
+<section class="view tool" id="v-ly-bill-downloader" hidden><div class="wrap">
+  <div class="crumb"><a href="#">工具總覽</a> ／ 立法・提案</div>
+  <h1>立法院提案下載器</h1>
+  <p class="lead">依屆別、會期與關鍵字查詢立法院議案提案，勾選後大批下載 Word 原檔，並匯出含建議檔名的索引 CSV；「法律沿革」分頁輸入法律名稱，列出該法第 8 屆起的所有提案。資料取自第三方的歐噴立法院 API（v2.ly.govapi.tw），查詢在你的瀏覽器完成。</p>
+  <div class="box" id="lbClaude" hidden style="border-color:var(--wood)">
+    <h2>在 Claude 裡無法使用</h2>
+    <p>這支工具要連到立法院資料 API 查詢，Claude 網站不允許頁面連到外部網站。請改開工具箱的 GitHub Pages 版。</p>
+    <p><a class="btn p" href="https://misforest.github.io/forest-tools/#ly-bill-downloader" target="_blank" rel="noopener">開啟可查詢的版本 ↗</a></p>
+  </div>
+  <div id="lbUi">
+  <div class="tabs" role="tablist" data-g="lb">
+    <button role="tab" data-t="bysession" aria-selected="true">依會期搜尋</button><button role="tab" data-t="history">法律沿革</button>
+  </div>
+  <div data-p="lb-bysession" class="box">
+    <h2>查詢條件</h2>
+    <p class="note">第三方 API 有流量保護，本工具會自動放慢請求並在被擋時重試；會期範圍拉大時需要數十秒，請耐心等候進度顯示。會期依第三方「最後有進度的會期」歸屬。</p>
+    <div class="cols" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <label class="f"><span>屆</span><input id="lbTerm" inputmode="numeric" value="11"></label>
+      <label class="f"><span>會期（起）</span><input id="lbFrom" inputmode="numeric" value="1"></label>
+      <label class="f"><span>會期（迄）</span><input id="lbTo" inputmode="numeric" value="8"></label>
+    </div>
+    <label class="f" style="max-width:320px"><span>議案類別</span><select id="lbCat"><option value="法律案" selected>法律案</option><option value="覆議案">覆議案</option><option value="">全部類別</option></select></label>
+    <label class="f"><span>名稱關鍵字（比對議案名稱與對應法律名稱；「,」＝或、「&amp;」＝且，可留空）</span><input id="lbKw" placeholder="例：森林法,野生動物保育法"></label>
+    <label class="f"><span>提案人／提案單位關鍵字（「,」＝或、「&amp;」＝且，可留空）</span><input id="lbProp" placeholder="例：委員姓名或黨團名稱"></label>
+    <button class="btn p" id="lbGo">搜尋提案</button>
+    <p class="err" id="lbErr" hidden></p><p class="note" id="lbStatus" hidden></p>
+  </div>
+  <div data-p="lb-history" class="box" hidden>
+    <h2>法律沿革查詢</h2>
+    <p class="note">輸入法律名稱，自動解析法律編號後撈出該法歷來（第 8 屆起）所有提案，依屆、會期排成沿革清單；結果同樣可篩選、下載、匯出 CSV。</p>
+    <label class="f" style="max-width:420px"><span>法律名稱（現行官方名稱）</span><input id="lbHName" placeholder="例：森林法"></label>
+    <button class="btn p" id="lbHGo">查詢沿革</button>
+    <p class="err" id="lbHErr" hidden></p><p class="note" id="lbHStatus" hidden></p>
+    <div id="lbCands" style="margin-top:8px"></div>
+  </div>
+  <div class="box" id="lbRes" hidden style="margin-top:16px">
+    <h2 id="lbSum"></h2>
+    <div id="lbCtl" hidden>
+      <p class="note">大批下載會由立法院網站直接下載 <b>Word 原檔</b>（檔名為立法院原始檔名，瀏覽器會詢問一次「允許下載多個檔案」，請允許）；僅有 PDF 的項目請點列內連結開啟。依提案人與修正範圍命名的<b>建議檔名</b>（如「○○○等17人提案（修正第十七條）.doc」）收在索引 CSV，與原始檔名逐筆對照。</p>
+      <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
+        <label class="f" style="margin:0"><span>議案狀態</span><select id="lbFSt"><option value="">全部狀態</option></select></label>
+        <label class="f" style="margin:0"><span>審查委員會</span><select id="lbFCm" disabled><option value="">全部（未載入）</option></select></label>
+        <button class="btn s" id="lbLoadCm">載入委員會資訊</button>
+        <label class="f" style="margin:0"><span>覆議案</span><select id="lbFExc"><option value="">不篩選</option><option value="exc">排除覆議案</option><option value="only">只看覆議案</option></select></label>
+      </div>
+      <div class="row" style="flex-wrap:wrap;gap:10px;margin:14px 0 6px;align-items:center">
+        <label class="ck" style="padding:0"><input type="checkbox" id="lbAll" checked><span>全選</span></label>
+        <button class="btn p" id="lbDl">下載勾選的 Word</button>
+        <button class="btn s" id="lbCsv">匯出索引 CSV</button>
+      </div>
+      <p class="note" id="lbDlStatus" hidden></p>
+      <div class="scroll"><table><thead><tr><th>勾選</th><th>屆-會期</th><th>提案名稱</th><th>提案人</th><th>狀態</th><th>委員會</th><th>連結</th></tr></thead><tbody id="lbRows"></tbody></table></div>
+    </div>
+    <div id="lbSErr"></div>
+  </div>
+  </div>
+</div></section>
 <!-- ============ 公報發言節錄器 ============ -->
 <section class="view tool" id="v-ly-gazette-excerpt" hidden><div class="wrap">
   <div class="crumb"><a href="#">工具總覽</a> ／ 立法・公報</div>
@@ -1846,7 +1904,7 @@ function batch(text,incl,way){
 }
 
 /* ---------------- 路由與分頁 ---------------- */
-const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","ly-gazette-excerpt","tab-recorder","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
+const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","ly-bill-downloader","ly-gazette-excerpt","tab-recorder","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
 function route(){
   const h=location.hash.replace(/^#\/?/,"");const r=ROUTES.includes(h)?h:(/^diagram(-|$)/.test(h)?"diagram":"");if(r==="diagram")loadDD();const lf=$("#v-"+r+" .lifeframe");if(lf)lifeOpen(lf);
   $$(".view").forEach(v=>v.hidden=v.id!=="v-"+(r||"home"));
@@ -1864,7 +1922,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-today]");i
 /* ---------------- 首頁 ---------------- */
 const O="https://gongwu-calc.netlify.app/";
 const TOOLS=[
-["立法院提案下載器",O+"#/ly-bill-downloader",["立法/法制"],"依屆別、會期與關鍵字查詢立法院議案提案，勾選後大批下載 Word 原檔並附索引 CSV；官方資料連不上時自動改用第三方來源。",["立法","下載"]],
+["立法院提案下載器","#ly-bill-downloader",["立法/法制"],"依屆別、會期與關鍵字查詢立法院議案提案，勾選後大批下載 Word 原檔，附含建議檔名的索引 CSV；另可查法律沿革。請用 GitHub Pages 版開啟。",["立法","下載"],1],
 ["條文對照表產生器","#compare-table",["立法/法制"],"匯入各提案三欄對照表 .docx，自動辨識提案人與會期、依條號對齊整案（含章節名、自動編號款次），產出 A3 差異對照表；另有單條手動與制定案（依內容配對）。",["立法","對照表"],1],
 ["彙整各次提案及附表修正","#proposal-merge",["立法/法制"],"匯入多份 .docx 對照表，條文與附表一併跨提案對齊併欄、逐格比對，可加說明欄與審查意見欄，產出 A3 橫式對照表。",["立法","對照表"],1],
 ["直播分頁錄音機","#tab-recorder",["會議"],"錄下直播分頁的聲音（立法院 IVOD、會議直播），每 30 分鐘自動切檔，可再轉 MP4。錄音請用 GitHub Pages 版開啟。",["會議","錄音"],1],
@@ -4107,7 +4165,144 @@ const MP4AAC=(()=>{
     out.set(ftyp,0);out.set(mv,ftyp.length);let p=ftyp.length+mv.length;out.set(u32(total+8),p);out.set(str("mdat"),p+4);p+=8;
     for(const f of frames){out.set(f,p);p+=f.length;}return out;}
   return{mux};
-})();/* ---------------- 公報發言節錄器（改寫自 gongwu-calc；只用 ly.govapi.tw，不做官方備援） ---------------- */
+})();/* ---------------- 立法院提案下載器（改寫自 gongwu-calc；只用 v2.ly.govapi.tw，不架轉送服務） ---------------- */
+{
+  const API_BASES=["https://v2.ly.govapi.tw","https://ly.govapi.tw/v2"],LIMIT=500;
+  /* 第三方端點有流量保護，429 不帶 CORS 標頭，瀏覽器只看到 Failed to fetch：一律當限流處理，節流＋退避重試 */
+  const PAR0=2,GAP0=350,GAPMAX=3000,RETRY=[2000,5000,12000,25000];
+  let par=PAR0,gap=GAP0,gateRun=0,gateLast=0,gateTimer=null;const gateQ=[];
+  function gatePump(){if(gateTimer||!gateQ.length||gateRun>=par)return;
+    gateTimer=setTimeout(()=>{gateTimer=null;if(!gateQ.length||gateRun>=par)return;gateLast=Date.now();gateRun++;gateQ.shift()();gatePump();},Math.max(0,gateLast+gap-Date.now()));}
+  async function gated(fn){await new Promise(r=>{gateQ.push(r);gatePump();});try{return await fn();}finally{gateRun--;gatePump();}}
+  const slower=()=>{gap=Math.min(Math.round(gap*1.6),GAPMAX);par=1;},jitter=ms=>Math.round(ms*(0.7+Math.random()*0.6)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const throttled=e=>!e||e.name==="TypeError"||/HTTP (429|503)/.test(e.message);
+  let apiBase=null,apiPick=null;
+  function pickApiBase(){if(apiBase)return Promise.resolve(apiBase);
+    if(!apiPick)apiPick=(async()=>{let last=null;for(const b of API_BASES){try{const r=await gated(()=>fetch(b+"/bills?limit=1"));if(r.ok&&(await r.json()).bills)return(apiBase=b);last=new Error("HTTP "+r.status);}catch(e){last=e;}}
+      throw last||new Error("第三方 API（v2.ly.govapi.tw）連不上");})().catch(e=>{apiPick=null;throw e;});return apiPick;}
+  async function apiFetch(path,qs){let last=null;
+    for(let i=0;i<=RETRY.length;i++){if(i)await sleep(jitter(RETRY[i-1]));
+      try{const b=await pickApiBase(),r=await gated(()=>fetch(b+path+(qs?"?"+qs:"")));if(r.status===429||r.status===503){last=new Error("HTTP "+r.status);slower();continue;}return r;}
+      catch(e){last=e;if(throttled(e))slower();}}
+    throw new Error(throttled(last)?"第三方端點（v2.ly.govapi.tw）忙碌中（被限流，已重試 "+RETRY.length+" 次）":((last&&last.message)||"讀取失敗"));}
+  const ppgUrl=u=>/^https:\/\/ppg\.ly\.gov\.tw\/[^\s"'<>\\]*$/i.test(String(u||""))?String(u):"";
+  const headcount=s=>{const m=String(s||"").match(/等\s*(\d+)\s*人/);return m?+m[1]:0;};
+  function kwMatch(expr,hay){const g=String(expr).split(/[,，]/).map(x=>x.split(/[&＆]/).map(s=>s.trim()).filter(Boolean)).filter(x=>x.length);return !g.length||g.some(x=>x.every(t=>hay.indexOf(t)>=0));}
+  const billKey=b=>b["議案編號"]||(b["屆"]+"/"+b["會期"]+"/"+(b["字號"]||b["議案名稱"]||""));
+  const itemCmp=(a,b)=>(a.term-b.term)||(a.session-b.session)||String(a.zi).localeCompare(String(b.zi));
+  function mapBill(b){const props=(b["提案人"]||[]).join("、"),org=b["提案單位/提案委員"]||"";let w="",p="";
+    (b["相關附件"]||[]).forEach(a=>{const u=ppgUrl(a["網址"]),nm=a["名稱"]||"";if(u&&!w&&(/\.docx?(\?|$)/i.test(u)||nm.indexOf("DOC")>=0))w=u;if(u&&!p&&(/\.pdf(\?|$)/i.test(u)||nm.indexOf("PDF")>=0))p=u;});
+    return{id:b["議案編號"]||"",term:b["屆"],session:b["會期"],name:b["議案名稱"]||"",proposer:props||org,propAll:props+" "+org,lawNames:(b["法律編號:str"]||[]).join(" "),
+      st:b["議案狀態"]||"",lawNo:(b["法律編號"]||[]).join("、"),zi:b["字號"]||"",cat:b["議案類別"]||"",wordUrl:w,pdfUrl:p};}
+  async function fetchSession(term,s,cat,prog){const out=[];let page=1,total=1;
+    do{const ps=new URLSearchParams();ps.set("屆",term);ps.set("會期",s);ps.set("page",page);ps.set("limit",LIMIT);if(cat)ps.set("議案類別",cat);
+      const r=await apiFetch("/bills",ps.toString());if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();total=d.total_page||1;const bills=d.bills||[];if(!bills.length)break;out.push(...bills);prog(bills.length);page++;}
+    while(page<=total);return out;}
+  /* 修正範圍標籤與建議檔名（領銜提案人等N人提案（修正範圍）） */
+  function artLabel(name){const s=String(name||"");if(/廢止/.test(s))return"廢止案";if(/部分條文/.test(s))return"部分條文";
+    const arts=s.match(/第[〇零一二三四五六七八九十百0-9０-９]+條(?:之[〇零一二三四五六七八九十0-9０-９]+)?/g)||[],act=/增訂並修正/.test(s)?"增訂並修正":(/增訂/.test(s)?"增訂":"修正");
+    if(arts.length>3)return act+arts[0]+"等"+arts.length+"條";if(arts.length)return act+arts.join("、");if(/修正草案/.test(s))return"全文修正";return"";}
+  function baseName(it){const parts=String(it.proposer||"").split("、").map(s=>s.trim()).filter(Boolean);let b;
+    if(!parts.length)b=String(it.name||"").slice(0,40)||("提案"+(it.id||""));
+    else{if(/黨團|行政院|考試院|司法院|監察院/.test(parts[0]))b=parts[0]+"提案";else{const n=headcount(it.propAll)||parts.length;b=n>1?parts[0]+"等"+n+"人提案":parts[0]+"提案";}const lab=artLabel(it.name);if(lab)b+="（"+lab+"）";}
+    return b.replace(/[\\/:*?"<>|]/g,"_");}
+  function suggestNames(list){const names=list.map(baseName),cnt=new Map();names.forEach(n=>cnt.set(n,(cnt.get(n)||0)+1));
+    list.forEach((it,i)=>{if(cnt.get(names[i])>1)names[i]+="（"+it.term+"-"+it.session+"）";});const seen=new Map();
+    names.forEach((n,i)=>{const k=seen.get(n)||0;seen.set(n,k+1);if(k)names[i]=n+"-"+(k+1);});return list.map((it,i)=>names[i]+(/\.docx(\?|$)/i.test(it.wordUrl)?".docx":".doc"));}
+  /* ---- 介面 ---- */
+  let items=[],searching=false,sumPrefix="";
+  const B=s=>document.querySelector("#v-ly-bill-downloader "+s);
+  const err=(sel,m)=>{const b=B(sel);b.textContent=m||"";b.hidden=!m;},status=(sel,m)=>{const p=B(sel);p.hidden=!m;p.textContent=m||"";};
+  if(window.claude){B("#lbClaude").hidden=false;B("#lbUi").hidden=true;}
+  ["#lbTerm","#lbFrom","#lbTo"].forEach(s=>B(s).addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"");}));
+  B("#lbGo").addEventListener("click",async()=>{if(searching)return;err("#lbErr","");
+    const term=parseInt(B("#lbTerm").value,10),f=parseInt(B("#lbFrom").value,10)||1,t=parseInt(B("#lbTo").value,10)||8;
+    if(!term){err("#lbErr","請輸入屆數（開放資料自第 8 屆起）。");return;}if(f>t){err("#lbErr","會期（起）不可大於會期（迄）。");return;}
+    const cat=B("#lbCat").value,kw=B("#lbKw").value.trim(),pkw=B("#lbProp").value.trim(),sessions=[];for(let s=f;s<=t;s++)sessions.push(s);
+    searching=true;B("#lbGo").disabled=true;B("#lbRes").hidden=true;B("#lbSErr").innerHTML="";
+    try{let got=0,done=0;const prog=k=>{got+=k;status("#lbStatus",`查詢中… 已取得 ${got} 筆（完成 ${done}/${sessions.length} 個會期）`);};prog(0);
+      const settled=await Promise.allSettled(sessions.map(s=>fetchSession(term,s,cat,prog).then(r=>{done++;prog(0);return r;},e=>{done++;prog(0);throw e;})));
+      const bills=[],failed=[];settled.forEach((r,i)=>{if(r.status==="fulfilled")bills.push(...r.value);else failed.push({s:sessions[i],msg:(r.reason&&r.reason.message)||"讀取失敗"});});
+      for(let i=0;failed.length<sessions.length&&i<failed.length;i++){const x=failed[i];status("#lbStatus",`補抓第 ${x.s} 會期…（前一輪被限流，改單線慢速重試 ${i+1}/${failed.length}）`);
+        try{bills.push(...await fetchSession(term,x.s,cat,()=>{}));x.ok=true;}catch(e){x.msg=(e&&e.message)||x.msg;}}
+      const serrs=failed.filter(x=>!x.ok);status("#lbStatus","");
+      if(serrs.length===sessions.length){err("#lbErr","查詢全部失敗："+serrs[0].msg+"。常見原因是網路中斷或第三方端點暫時忙碌，請稍待一分鐘再試。");return;}
+      const seen=new Set();items=[];bills.forEach(b=>{const k=billKey(b);if(seen.has(k))return;seen.add(k);const it=mapBill(b);if(kwMatch(kw,it.name+" "+it.lawNames)&&kwMatch(pkw,it.propAll))items.push(it);});
+      items.sort(itemCmp);sumPrefix="";
+      B("#lbSErr").innerHTML=serrs.map(x=>`<p class="err">第 ${x.s} 會期讀取失敗（${esc(x.msg)}），下方結果不含此會期。</p>`).join("");render();}
+    catch(e){status("#lbStatus","");err("#lbErr","查詢失敗："+((e&&e.message)||e));}
+    finally{searching=false;B("#lbGo").disabled=false;}});
+  /* 法律沿革 */
+  async function discoverLaw(name){for(const tm of [11,10,9,8]){status("#lbHStatus",`解析法律編號中…（掃描第 ${tm} 屆法律案）`);const ss=[];for(let s=1;s<=10;s++)ss.push(s);
+      const st=await Promise.allSettled(ss.map(s=>fetchSession(tm,s,"法律案",()=>{})));if(!st.some(r=>r.status==="fulfilled"))throw new Error("第三方資料來源連不上");
+      const found=new Map();st.forEach(r=>{if(r.status!=="fulfilled")return;r.value.forEach(b=>{const nos=b["法律編號"]||[],strs=b["法律編號:str"]||[];strs.forEach((nm,i)=>{if(String(nm).indexOf(name)>=0&&nos[i]!=null)found.set(String(nos[i]),String(nm));});});});
+      if(found.size)return[...found.entries()].map(([no,nm])=>({no,nm}));}return[];}
+  async function fetchAllByLawNo(no){const q=p=>{const ps=new URLSearchParams();ps.set("法律編號",no);ps.set("limit",LIMIT);ps.set("page",p);return apiFetch("/bills",ps.toString());};
+    const r=await q(1);if(!r.ok)return null;const d=await r.json(),applied=d&&d.filter&&Object.keys(d.filter).length>0,bills=d.bills||[];
+    if(!applied||!bills.length||!bills.every(b=>(b["法律編號"]||[]).map(String).indexOf(String(no))>=0))return null;
+    const all=bills.slice(),tp=Math.min(d.total_page||1,40);let done=1;status("#lbHStatus",`撈取提案中… ${done}/${tp} 頁`);const pages=[];for(let p=2;p<=tp;p++)pages.push(p);
+    await Promise.all(Array(Math.min(4,pages.length||0)).fill(0).map(async()=>{for(;;){const p=pages.shift();if(!p)break;const r2=await q(p);if(r2.ok){const d2=await r2.json();all.push(...(d2.bills||[]));}done++;status("#lbHStatus",`撈取提案中… ${done}/${tp} 頁`);}}));return all;}
+  async function scanTermsForLawNo(no){const out=[];for(const tm of [8,9,10,11,12]){status("#lbHStatus",`逐屆掃描中…（第 ${tm} 屆）`);const ss=[];for(let s=1;s<=10;s++)ss.push(s);
+      const st=await Promise.allSettled(ss.map(s=>fetchSession(tm,s,"法律案",()=>{})));st.forEach(r=>{if(r.status==="fulfilled")out.push(...r.value);});}
+    return out.filter(b=>(b["法律編號"]||[]).map(String).indexOf(String(no))>=0);}
+  async function runHistory(law){status("#lbHStatus",`撈取「${law.nm}」歷來提案中…`);let bills=await fetchAllByLawNo(law.no);if(!bills)bills=await scanTermsForLawNo(law.no);
+    const seen=new Set();items=[];bills.forEach(b=>{const k=billKey(b);if(seen.has(k))return;seen.add(k);items.push(mapBill(b));});items.sort(itemCmp);status("#lbHStatus","");
+    if(!items.length){err("#lbHErr",`找不到「${law.nm}」的提案。`);B("#lbRes").hidden=true;return;}
+    sumPrefix=`「${law.nm}」沿革（第 ${items[0].term}－${items[items.length-1].term} 屆）：`;render();}
+  B("#lbHGo").addEventListener("click",async()=>{if(searching)return;err("#lbHErr","");B("#lbCands").innerHTML="";const name=B("#lbHName").value.trim();if(!name){err("#lbHErr","請輸入法律名稱。");return;}
+    searching=true;B("#lbHGo").disabled=true;
+    try{const c=await discoverLaw(name);status("#lbHStatus","");
+      if(!c.length)err("#lbHErr","第 8－11 屆提案中找不到名稱含「"+name+"」的法律，請確認是否為現行官方名稱。");
+      else if(c.length===1)await runHistory(c[0]);
+      else B("#lbCands").innerHTML='<p class="note">找到多部相符法律，請選擇：</p>'+c.map((x,i)=>`<button class="btn s" data-cand="${i}" style="margin:0 8px 8px 0">${esc(x.nm)}</button>`).join(""),B("#lbCands")._c=c;}
+    catch(e){status("#lbHStatus","");err("#lbHErr","查詢失敗："+((e&&e.message)||e));}finally{searching=false;B("#lbHGo").disabled=false;}});
+  B("#lbCands").addEventListener("click",async e=>{const i=e.target.dataset.cand;if(i==null||searching)return;searching=true;B("#lbHGo").disabled=true;
+    try{await runHistory(B("#lbCands")._c[+i]);}catch(x){status("#lbHStatus","");err("#lbHErr","查詢失敗："+((x&&x.message)||x));}finally{searching=false;B("#lbHGo").disabled=false;}});
+  /* 結果 */
+  const isFuyi=it=>it.cat==="覆議案"||/覆議/.test(it.name||"");
+  function curView(){const st=B("#lbFSt").value,cm=B("#lbFCm").value,exc=B("#lbFExc").value,v=[];
+    items.forEach((it,i)=>{if(exc==="exc"&&isFuyi(it))return;if(exc==="only"&&!isFuyi(it))return;if(st&&it.st!==st)return;if(cm&&String(it.cmt||"").indexOf(cm)<0)return;v.push(i);});return v;}
+  function count(){const ch=[...document.querySelectorAll("#v-ly-bill-downloader .lbChk")],n=ch.filter(c=>c.checked).length;B("#lbDl").textContent=`下載勾選的 ${n} 筆 Word`;B("#lbAll").checked=n===ch.length&&n>0;}
+  function renderRows(){const v=curView();
+    B("#lbSum").textContent=items.length?sumPrefix+(v.length===items.length?`找到 ${items.length} 筆提案`:`顯示 ${v.length}／共 ${items.length} 筆提案（已套用篩選）`):"查無符合的提案，換個關鍵字或放寬範圍試試";
+    B("#lbRows").innerHTML=v.map(i=>{const it=items[i],links=(it.wordUrl?`<a href="${esc(it.wordUrl)}" target="_blank" rel="noopener">Word</a>`:"")+(it.pdfUrl?` <a href="${esc(it.pdfUrl)}" target="_blank" rel="noopener">PDF</a>`:"");
+      return`<tr><td><input type="checkbox" class="lbChk" data-i="${i}"${it.wordUrl?" checked":""} aria-label="勾選"></td><td>${it.term}-${it.session}</td><td>${esc(it.name)}</td><td>${esc(it.proposer)}</td><td>${esc(it.st)}</td><td>${esc(it.cmt||"—")}</td><td style="white-space:nowrap">${links||"—"}</td></tr>`;}).join("");count();}
+  function render(){B("#lbCtl").hidden=!items.length;status("#lbDlStatus","");const c=new Map();items.forEach(it=>c.set(it.st,(c.get(it.st)||0)+1));
+    B("#lbFSt").innerHTML='<option value="">全部狀態</option>'+[...c.entries()].sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<option value="${esc(s)}">${esc(s||"（無）")}（${n}）</option>`).join("");
+    B("#lbFCm").disabled=true;B("#lbFCm").innerHTML='<option value="">全部（未載入）</option>';B("#lbLoadCm").disabled=false;renderRows();B("#lbRes").hidden=false;B("#lbRes").scrollIntoView({block:"start"});}
+  ["#lbFSt","#lbFCm","#lbFExc"].forEach(s=>B(s).addEventListener("change",renderRows));
+  B("#lbRows").addEventListener("change",e=>{if(e.target.classList.contains("lbChk"))count();});
+  B("#lbAll").addEventListener("change",e=>{document.querySelectorAll("#v-ly-bill-downloader .lbChk").forEach(c=>c.checked=e.target.checked);count();});
+  const CMTN="(?:內政|外交及國防|經濟|財政|教育及文化|交通|司法及法制|社會福利及衛生環境)",CMTRE=new RegExp("("+CMTN+"(?:、"+CMTN+")*)[兩三四]?委員會","g");
+  B("#lbLoadCm").addEventListener("click",async()=>{const t=curView().map(i=>items[i]).filter(it=>it.id&&it.cmt==null);
+    if(!t.length){status("#lbDlStatus","目前顯示的提案都已載入委員會資訊。");buildCm();return;}B("#lbLoadCm").disabled=true;let done=0,fail=0;
+    const tick=()=>status("#lbDlStatus",`載入委員會資訊中… ${done}/${t.length}${fail?`（${fail} 筆失敗）`:""}`);tick();const q=t.slice();
+    await Promise.all(Array(Math.min(6,q.length)).fill(0).map(async()=>{for(;;){const it=q.shift();if(!it)break;
+      try{const r=await apiFetch("/bills/"+encodeURIComponent(it.id));if(!r.ok)throw 0;const s=JSON.stringify(await r.json()),f=new Set();let m;CMTRE.lastIndex=0;
+        while((m=CMTRE.exec(s)))m[1].split("、").forEach(c=>f.add(c+"委員會"));it.cmt=f.size?[...f].join("、"):"（未識別）";}catch(e){it.cmt="（載入失敗）";fail++;}done++;tick();}}));
+    B("#lbLoadCm").disabled=false;status("#lbDlStatus",`委員會資訊載入完成${fail?`（${fail} 筆失敗）`:""}。`);buildCm();renderRows();});
+  function buildCm(){const c=new Map();items.forEach(it=>{if(!it.cmt)return;String(it.cmt).split("、").forEach(x=>c.set(x,(c.get(x)||0)+1));});if(!c.size)return;
+    B("#lbFCm").innerHTML='<option value="">全部委員會</option>'+[...c.entries()].sort((a,b)=>b[1]-a[1]).map(([x,n])=>`<option value="${esc(x)}">${esc(x)}（${n}）</option>`).join("");B("#lbFCm").disabled=false;}
+  const sel=()=>[...document.querySelectorAll("#v-ly-bill-downloader .lbChk")].filter(c=>c.checked).map(c=>items[+c.dataset.i]);
+  /* 大批下載：立法院網站不允許網頁讀取檔案內容，所以由隱藏框架直接觸發立法院網站的下載（原始檔名） */
+  let frames=null,downloading=false;
+  B("#lbDl").addEventListener("click",async()=>{if(downloading)return;const s=sel(),w=s.filter(it=>it.wordUrl),noW=s.length-w.length;
+    if(!w.length){status("#lbDlStatus","勾選的項目沒有 Word 檔；僅有 PDF 的請點列內連結開啟。");return;}
+    downloading=true;B("#lbDl").disabled=true;if(!frames){frames=document.createElement("div");frames.hidden=true;document.body.appendChild(frames);}frames.innerHTML="";
+    for(let i=0;i<w.length;i++){status("#lbDlStatus",`觸發下載中… ${i+1}/${w.length}（瀏覽器若詢問「允許下載多個檔案」，請允許）`);
+      const fr=document.createElement("iframe");fr.src=w[i].wordUrl;frames.appendChild(fr);await sleep(900);}
+    status("#lbDlStatus",`已觸發 ${w.length} 筆 Word 下載，檔名為立法院原始檔名`+(noW?`；另有 ${noW} 筆僅有 PDF，未列入`:"")+"。按「匯出索引 CSV」可對照每個原始檔名的建議檔名。");
+    downloading=false;B("#lbDl").disabled=false;});
+  B("#lbCsv").addEventListener("click",()=>{if(!items.length)return;const v=curView().map(i=>items[i]),names=suggestNames(v),
+      lines=["屆,會期,議案類別,議案名稱,提案人,議案狀態,委員會,法律編號,字號,立法院原始檔名,建議檔名,Word連結,PDF連結"];
+    v.forEach((it,i)=>lines.push([it.term,it.session,csvCell(it.cat),csvCell(it.name),csvCell(it.proposer),csvCell(it.st),csvCell(it.cmt||""),csvCell(it.lawNo),csvCell(it.zi),
+      csvCell(it.wordUrl?it.wordUrl.split("/").pop():""),csvCell(it.wordUrl?names[i]:""),csvCell(it.wordUrl),csvCell(it.pdfUrl)].join(",")));
+    const kw=(B("#lbKw").value.trim()||B("#lbHName").value.trim()||("第"+B("#lbTerm").value+"屆")).replace(/[\\/:*?"<>|]/g,"_"),d=new Date(),p=n=>String(n).padStart(2,"0");
+    saveText(`立院提案索引_${kw}_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.csv`,"﻿"+lines.join("\r\n")+"\r\n");});
+  try{(window.__forestTest=window.__forestTest||{}).lb={baseName,suggestNames,artLabel,kwMatch,mapBill,get items(){return items;}};}catch(e){}
+}
+
+/* ---------------- 公報發言節錄器（改寫自 gongwu-calc；只用 ly.govapi.tw，不做官方備援） ---------------- */
 {
 const xesc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 function zipStore(files,u8name){
