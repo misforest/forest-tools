@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掃描 PDF 轉 Word</title>
+<meta name="description" content="把掃描的 PDF 轉成可編輯的 Word 檔。全程在你的瀏覽器裡完成，檔案不會上傳。">
+<style>
+  /* 視覺跟「好好用工具箱」（gongwu-calc）對齊：暖紙底、印章紅、標題襯線體。
+     字型只寫字族名、不載任何 webfont——本站鐵律是零對外連線，
+     使用者機器上有 Noto 就用 Noto，沒有就退回系統字型。 */
+  :root{
+    --ink:#1d2a24; --ink-soft:#4d5f55; --ink-faint:#85948b;
+    --paper:#f4f6f1; --surface:#ffffff; --surface-2:#f6f9f6;
+    --line:#d6dfd8; --line-soft:#e6ece7;
+    --seal:#1f6b43; --seal-deep:#174d31; --seal-wash:#e3efe7;
+    --ok:#2c6e49; --ok-wash:#eef3ec; --ok-line:#cdddc6;
+    --serif:"Noto Serif TC",serif;
+    --sans:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    --r:10px; --pad:18px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--sans); font-size:16px; line-height:1.6;
+    font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
+    overflow-wrap:break-word;}
+  a{color:inherit;}
+  .wrap{max-width:760px; margin:0 auto; padding:0 var(--pad) 64px;}
+
+  /* 頂欄：跟工具箱同一個招牌，並留一條路回去 */
+  .topbar{position:sticky; top:0; z-index:20; background:rgba(243,241,233,.92);
+    backdrop-filter:saturate(1.2) blur(8px); border-bottom:1px solid var(--line-soft);}
+  .topbar .row{max-width:760px; margin:0 auto; padding:12px var(--pad);
+    display:flex; align-items:center; gap:10px;}
+  .brand{display:flex; align-items:baseline; gap:9px; text-decoration:none; min-height:32px;}
+  .brand .mark{font-family:var(--serif); font-weight:700; font-size:18px; letter-spacing:.02em;}
+  .brand .en{font-size:11px; letter-spacing:.16em; color:var(--ink-faint); text-transform:uppercase;}
+  .seal-dot{width:9px; height:9px; border-radius:2px; background:var(--seal); flex:none; transform:translateY(-1px);}
+  .topbar .back{margin-left:auto; font-size:13px; color:var(--ink-soft); text-decoration:none;}
+  .topbar .back:hover{color:var(--seal);}
+
+  header.page{margin:26px 0;}
+  .eyebrow{font-size:12.5px; letter-spacing:.2em; color:var(--seal); font-weight:700; margin:0 0 10px;}
+  h1{font-family:var(--serif); font-weight:700; font-size:clamp(26px,6.4vw,33px);
+    line-height:1.2; margin:0 0 10px; letter-spacing:.01em;}
+  .lede{margin:0; color:var(--ink-soft); font-size:14.5px; max-width:56ch;}
+  .privacy{display:inline-block; margin-top:14px; padding:7px 13px; border-radius:20px;
+    background:var(--ok-wash); border:1px solid var(--ok-line); font-size:13px; color:var(--ok); font-weight:500;}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+    padding:20px var(--pad); margin:16px 0;}
+  .card > h2{font-size:15px; font-weight:700; margin:0 0 4px; letter-spacing:.03em;}
+  .card > h2 + .hint{margin-bottom:16px;}
+  .hint{font-size:13px; color:var(--ink-soft); margin:6px 0 0; line-height:1.55;}
+
+  /* 選檔區 */
+  #drop{width:100%; appearance:none; font-family:var(--sans); color:inherit; cursor:pointer;
+    background:var(--surface-2); border:1px dashed var(--line); border-radius:var(--r);
+    padding:26px 16px; text-align:center; transition:border-color .15s, background .15s;}
+  #drop:hover,#drop:focus-visible,#drop.over{border-color:var(--seal); background:var(--seal-wash);}
+  #drop:focus-visible{outline:3px solid var(--seal-wash); outline-offset:2px;}
+  #drop b{display:block; font-family:var(--serif); font-size:16.5px; font-weight:700; margin-bottom:5px;}
+  #drop span{color:var(--ink-soft); font-size:13px;}
+  #drop:disabled{opacity:.5; cursor:not-allowed;}
+  #fileInfo{margin:12px 0 0; font-size:13.5px; color:var(--ink-soft);}
+
+  /* 設定 */
+  .grid{display:grid; grid-template-columns:1fr; gap:14px 16px;}
+  @media(min-width:600px){ .grid{grid-template-columns:1fr 1fr;} }
+  .field label,.grid > div > label{display:block; font-size:12px; color:var(--ink-soft);
+    font-weight:500; margin-bottom:5px;}
+  select,input[type=text]{width:100%; font-family:var(--sans); font-size:16px; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:8px;
+    padding:10px 12px; min-height:46px;}
+  select:focus-visible,input:focus-visible{outline:none; border-color:var(--seal);
+    box-shadow:0 0 0 3px var(--seal-wash);}
+
+  .fmt{border:0; padding:0; margin:16px 0 0; display:flex; flex-direction:column; gap:9px;}
+  .fmt legend{padding:0; margin-bottom:9px; font-family:var(--serif); font-weight:700; font-size:14px;}
+  .fmt label{display:flex; gap:11px; align-items:flex-start; padding:12px;
+    border:1px solid var(--line-soft); border-radius:8px; cursor:pointer;
+    background:var(--surface-2); font-size:14px; line-height:1.45;}
+  .fmt input{margin-top:2px; flex:none;}
+  .checks{display:flex; flex-direction:column; gap:9px; margin-top:16px;}
+  .checks label{display:flex; gap:11px; align-items:flex-start; padding:12px;
+    border:1px solid var(--line-soft); border-radius:8px; cursor:pointer;
+    background:var(--surface-2); font-size:14px; line-height:1.45; min-height:48px;}
+  .checks label:hover{border-color:var(--line);}
+  .checks input{margin-top:2px; width:20px; height:20px; accent-color:var(--seal); flex:none;}
+
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px;}
+  button{appearance:none; font-family:var(--sans); font-size:15px; font-weight:500;
+    background:#fff; border:1px solid var(--line); color:var(--ink);
+    padding:12px 18px; border-radius:8px; cursor:pointer; min-height:48px; transition:border-color .15s;}
+  button:hover:not(:disabled){border-color:var(--seal); color:var(--seal);}
+  button:focus-visible{outline:3px solid var(--seal-wash); outline-offset:2px;}
+  button:disabled{opacity:.4; cursor:not-allowed;}
+  button.primary{flex:1; min-width:200px; background:var(--seal); border-color:var(--seal); color:#fff;
+    font-weight:700; font-size:16.5px; letter-spacing:.06em; padding:16px; min-height:54px;}
+  button.primary:hover:not(:disabled){background:var(--seal-deep); border-color:var(--seal-deep); color:#fff;}
+
+  progress{width:100%; height:8px; margin-top:14px; border:0; border-radius:4px;
+    background:var(--line-soft); accent-color:var(--seal);}
+  progress::-webkit-progress-bar{background:var(--line-soft); border-radius:4px;}
+  progress::-webkit-progress-value{background:var(--seal); border-radius:4px;}
+  #status{margin:8px 2px 0; font-size:13.5px; color:var(--ink-soft); min-height:1.5em;}
+
+  /* 錯誤與提醒：預設 display:none，一定要加 .show 才看得見 */
+  .errbox{display:none; color:var(--seal); font-size:13.5px; margin:12px 2px 0; white-space:pre-line;}
+  .errbox.show{display:block;}
+  .notebox{display:none; margin:12px 0 0; padding:11px 13px; border-radius:8px;
+    background:var(--seal-wash); border:1px solid #ecd8d4; color:var(--seal-deep);
+    font-size:13px; line-height:1.6;}
+  .notebox.show{display:block;}
+
+  #resultCard{display:none;}
+  #resultCard.show{display:block;}
+  textarea{width:100%; font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    font-size:13.5px; line-height:1.75; color:var(--ink); background:#fff;
+    border:1px solid var(--line); border-radius:8px; padding:12px;
+    resize:vertical; min-height:340px; white-space:pre-wrap;}
+  textarea:focus-visible{outline:none; border-color:var(--seal); box-shadow:0 0 0 3px var(--seal-wash);}
+
+  /* 待核對清單：只標記、不改字，所以樣式要像「提醒」而不是「錯誤」 */
+  #auditBox{display:none; margin-top:16px; border:1px solid var(--line); border-radius:8px;
+    background:var(--surface-2); padding:12px 13px;}
+  #auditBox.show{display:block;}
+  #auditBox h3{margin:0 0 6px; font-family:var(--serif); font-size:14px; font-weight:700;}
+  #auditBox .hint{margin:0 0 8px;}
+  .queue{list-style:none; margin:12px 0 0; padding:0; font-size:13.5px;}
+  .queue li{display:flex; align-items:center; gap:10px; padding:8px 11px;
+    border:1px solid var(--line-soft); border-radius:8px; background:var(--surface-2); margin-top:6px;}
+  .queue li.on{border-color:var(--seal); background:var(--seal-wash);}
+  .queue .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .queue .sz{color:var(--ink-faint); font-size:12.5px; flex:none;}
+  .queue .st{flex:none; font-size:12.5px; padding:2px 8px; border-radius:20px;
+    border:1px solid var(--line); background:#fff; color:var(--ink-soft);}
+  .queue .st.run{border-color:var(--seal); color:var(--seal);}
+  .queue .st.done{border-color:var(--ok-line); background:var(--ok-wash); color:var(--ok);}
+  .queue .st.err{border-color:var(--seal); background:var(--seal-wash); color:var(--seal);}
+  .queue .rm{flex:none; padding:2px 9px; font-size:12.5px; line-height:1.5;}
+  #auditList{margin:0; padding-left:20px; font-size:13px; line-height:1.7; max-height:220px; overflow-y:auto;}
+  #auditList code{background:#fff;}
+  #auditList b{color:var(--seal);}
+
+  table.pages{width:100%; border-collapse:collapse; font-size:13px; margin-top:16px;}
+  table.pages th,table.pages td{border:1px solid var(--line); padding:9px 10px; text-align:left;}
+  table.pages thead th{background:var(--surface-2); font-family:var(--serif); font-weight:700; font-size:13.5px;}
+
+  footer{margin-top:30px; font-size:12.5px; color:var(--ink-faint); line-height:1.7;}
+  footer a{color:var(--ink-soft); text-decoration:underline; text-underline-offset:3px;}
+  footer a:hover{color:var(--seal);}
+  code{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace; font-size:.92em;
+    background:var(--surface-2); border:1px solid var(--line-soft); border-radius:4px; padding:1px 5px;}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+</style>
+<style>.topbar{display:none!important}html,body{background:transparent!important}.errbox,.queue .st.err{color:#b3261e!important}.errbox{border-color:#efc4c0!important;background:#fbeceb!important}</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="row">
+    <a class="brand" href="#" data-top="1">
+      <span class="seal-dot"></span>
+      <span class="mark">好好用工具箱</span>
+      <span class="en">gongwu</span>
+    </a>
+    <a class="back" href="#" data-top="1">← 回工具箱</a>
+  </div>
+</div>
+<div class="wrap">
+  <header class="page">
+    <p class="eyebrow">轉檔</p>
+    <h1>掃描 PDF 轉 Word</h1>
+    <p class="lede">把掃描件（沒有文字層的 PDF，或單張 JPG／PNG）辨識成文字，輸出可以直接編輯的 <code>.docx</code>。原本就有文字層的 PDF 會直接抽字，不重跑辨識。</p>
+    <p class="privacy">🔒 全程在這台裝置的瀏覽器裡運算，檔案不會上傳，也沒有任何對外連線</p>
+  </header>
+
+  <section class="card">
+    <h2>1. 選擇檔案</h2>
+    <button type="button" id="drop" aria-describedby="dropHint">
+      <b>點這裡選檔，或把 PDF、圖檔拖進來</b>
+      <span id="dropHint">可以一次選多個，會排隊一個一個轉，各自下載。
+        PDF 或單張 JPG／PNG；建議單檔 200 頁以內，辨識吃 CPU，長文件請留點時間</span>
+    </button>
+    <input type="file" id="file" multiple accept="application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png"
+      class="sr" aria-label="選擇 PDF 或圖檔，可以多選">
+    <p id="fileInfo" role="status" aria-live="polite">尚未選擇檔案</p>
+    <ul id="queue" class="queue"></ul>
+    <div class="row" id="queueOps" hidden>
+      <button type="button" id="clearQueue">清空清單</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. 轉換設定</h2>
+    <div class="grid">
+      <div>
+        <label for="langs">辨識語言</label>
+        <select id="langs">
+          <option value="chi_tra+eng" selected>繁體中文＋英文</option>
+          <option value="chi_tra">只有繁體中文</option>
+          <option value="eng">只有英文</option>
+        </select>
+        <p class="hint">語言愈少載入愈快、也比較不會認錯。</p>
+      </div>
+      <div>
+        <label for="pageSpec">頁碼範圍</label>
+        <input type="text" id="pageSpec" placeholder="留空＝全部；例如 1-3,7,10-">
+        <p class="hint">先拿一兩頁試辨識效果，再整份跑，比較省時間。</p>
+      </div>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="merge" checked>
+        <span>再依標點把剩下的斷行接回同一段（只影響需要辨識的頁面；
+          縮排與折行本來就會照原稿還原）</span></label>
+      <label><input type="checkbox" id="wantPdf">
+        <span>同時產生「有文字層的 PDF」（原圖不變，底下疊一層看不見的文字，
+          可以搜尋、可以丟進工具箱的 AF 比對工具。有格線的表會逐格辨識後一起疊上去，
+          會多花一些時間）</span></label>
+      <label><input type="checkbox" id="pageBreaks" checked>
+        <span>Word 檔在每頁之間插入分頁符</span></label>
+      <label><input type="checkbox" id="keepMarker">
+        <span>Word 檔一併印出「第 N 頁」的標記文字</span></label>
+    </div>
+    <div class="row">
+      <button type="button" id="run" class="primary" disabled>開始轉換</button>
+      <button type="button" id="cancel" disabled>取消</button>
+    </div>
+    <progress id="bar" value="0" max="100" aria-label="轉換進度"></progress>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="err" class="errbox" role="alert"></div>
+    <div id="note" class="notebox"></div>
+  </section>
+
+  <section class="card" id="resultCard" aria-labelledby="resultHead">
+    <h2 id="resultHead">3. 校對後下載</h2>
+    <div id="pickRow" hidden>
+      <label for="pick">看哪一個檔</label>
+      <select id="pick"></select>
+      <p class="hint">每個檔的校對內容各自留著，切換不會弄丟。</p>
+    </div>
+    <p class="hint"><b>下載的內容以這個框裡的文字為準</b>，可以直接改。
+      <code>===== 第 N 頁 =====</code> 是分頁位置，刪掉就不分頁；一行文字＝Word 裡的一段；
+      行首每兩個空白＝Word 裡縮排一個字。</p>
+    <label for="out" class="sr">辨識結果</label>
+    <textarea id="out" spellcheck="false"></textarea>
+    <fieldset class="fmt">
+      <legend>下載的格式</legend>
+      <label><input type="radio" name="fmt" value="rich" checked>
+        <span><b>還原格式</b>——表格、縮排、行距、字級與紙張都照原稿</span></label>
+      <label><input type="radio" name="fmt" value="plain">
+        <span><b>只要內容</b>——一律 A4、不縮排、預設行距；<b>表格會攤平成一行文字</b>
+          （<code>| 甲 | 乙 |</code> 變成「甲　乙」），適合貼進既有的公文範本</span></label>
+    </fieldset>
+    <div class="row">
+      <button type="button" id="dlDocx" class="primary">下載 Word（.docx）</button>
+      <button type="button" id="dlTxt">下載純文字（.txt）</button>
+      <button type="button" id="dlPdf" hidden>下載有文字層的 PDF</button>
+      <button type="button" id="dlZip" hidden>全部打包下載（.zip）</button>
+    </div>
+    <p class="hint" id="zipHint" hidden>打包的是每個檔的 Word，
+      內容一樣以各自的預覽框為準。有文字層的 PDF 要一個一個下載。</p>
+    <p class="hint" id="pdfHint" hidden>⚠️ 有文字層的 PDF 用的是<b>辨識當下</b>的結果，
+      預覽框改的字<b>不會</b>進去。要改字請用 Word 檔。</p>
+    <div id="auditBox" role="status" aria-live="polite">
+      <h3 id="auditHead">待核對</h3>
+      <p class="hint">同一排的其他格子推出來「這幾格看起來怪怪的」。
+        <b>工具不會自己改</b>，請對著原稿看一眼，要改就直接改上面的預覽框。</p>
+      <ul id="auditList"></ul>
+    </div>
+
+    <table class="pages" id="pageTable">
+      <thead><tr><th>頁</th><th>來源</th><th>方向</th><th>辨識信心</th><th>字數</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <footer>
+    <p>不連外：所有程式與辨識模型都放在本站的 <code>vendor/</code>，頁面開啟後不會再連任何外部網站。要先連得上本站才開得起來，斷網時無法使用。</p>
+    <p>採用 <a href="https://mozilla.github.io/pdf.js/">pdf.js</a>、
+       <a href="https://tesseract.projectnaptha.com/">Tesseract.js</a>、
+       <a href="https://github.com/101arrowz/fflate">fflate</a>、
+       <a href="https://pdf-lib.js.org/">pdf-lib</a>，授權條款附於 <code>vendor/</code>。</p>
+  </footer>
+</div>
+
+<script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="vendor/tesseract/tesseract.min.js"></script>
+<script src="vendor/fflate/fflate.min.js"></script>
+<script src="vendor/pdf-lib/pdf-lib.min.js"></script>
+<script src="app/core.js"></script>
+<script src="app/convert.js"></script>
+<script src="app/ppocr.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    drop: $('drop'), file: $('file'), fileInfo: $('fileInfo'),
+    langs: $('langs'), pageSpec: $('pageSpec'),
+    merge: $('merge'), wantPdf: $('wantPdf'),
+    pageBreaks: $('pageBreaks'), keepMarker: $('keepMarker'),
+    run: $('run'), cancel: $('cancel'), bar: $('bar'), status: $('status'),
+    err: $('err'), note: $('note'), resultCard: $('resultCard'), out: $('out'),
+    dlDocx: $('dlDocx'), dlTxt: $('dlTxt'), dlPdf: $('dlPdf'), pdfHint: $('pdfHint'),
+    dlZip: $('dlZip'), zipHint: $('zipHint'),
+    pageTable: $('pageTable'),
+    auditBox: $('auditBox'), auditHead: $('auditHead'), auditList: $('auditList'),
+    queue: $('queue'), queueOps: $('queueOps'), clearQueue: $('clearQueue'),
+    pickRow: $('pickRow'), pick: $('pick')
+  };
+  function plainFmt() {
+    var r = document.querySelector('input[name="fmt"]:checked');
+    return !!r && r.value === 'plain';
+  }
+
+  // 佇列：一個檔一個 job，依序轉。每個 job 自己帶校對後的文字，
+  // 所以「預覽框是唯一真相」這條規則在多檔之下仍然成立——只是真相有好幾份，
+  // 切換時要先把畫面上的存回去（saveActive）。
+  // status: 'wait' 等待中／'run' 轉換中／'done' 完成／'err' 失敗／'skip' 取消
+  var jobs = [];
+  var active = -1;      // 目前顯示在預覽框裡的是哪一個 job
+  var signal = null;    // 取消旗標
+
+  function showErr(msg) {
+    els.err.textContent = msg;
+    els.err.classList.add('show');
+  }
+  function clearErr() { els.err.textContent = ''; els.err.classList.remove('show'); }
+  function showNote(msg) { els.note.textContent = msg; els.note.classList.add('show'); }
+  function clearNote() { els.note.textContent = ''; els.note.classList.remove('show'); }
+
+  function pending() {
+    return jobs.filter(function (j) { return j.status === 'wait'; }).length;
+  }
+  function setBusy(busy) {
+    els.run.disabled = busy || !jobs.length;
+    els.cancel.disabled = !busy;
+    els.file.disabled = busy;
+    els.drop.disabled = busy;
+    els.clearQueue.disabled = busy;
+  }
+
+  var STATUS = { wait: '等待中', run: '轉換中', done: '完成', err: '失敗', skip: '已取消' };
+
+  function renderQueue() {
+    els.queue.innerHTML = '';
+    jobs.forEach(function (j, i) {
+      var li = document.createElement('li');
+      if (i === active) li.className = 'on';
+      var nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = j.file.name;
+      nm.title = j.file.name;
+      var sz = document.createElement('span');
+      sz.className = 'sz';
+      sz.textContent = (j.file.size / 1048576).toFixed(1) + ' MB';
+      var st = document.createElement('span');
+      st.className = 'st' + (j.status === 'run' ? ' run' : j.status === 'done' ? ' done'
+        : j.status === 'err' ? ' err' : '');
+      st.textContent = STATUS[j.status] || j.status;
+      if (j.status === 'err' && j.error) st.title = j.error;
+      li.appendChild(nm); li.appendChild(sz); li.appendChild(st);
+      // 轉換中的那一個不給移除，移掉了正在跑的東西沒有人收得回來
+      if (j.status !== 'run') {
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'rm';
+        rm.textContent = '移除';
+        rm.setAttribute('aria-label', '從清單移除 ' + j.file.name);
+        rm.addEventListener('click', function () { removeJob(i); });
+        li.appendChild(rm);
+      }
+      els.queue.appendChild(li);
+    });
+    els.queueOps.hidden = !jobs.length;
+    els.fileInfo.textContent = jobs.length
+      ? '清單裡有 ' + jobs.length + ' 個檔，' + pending() + ' 個還沒轉'
+      : '尚未選擇檔案';
+    els.run.disabled = !jobs.length || !els.cancel.disabled;
+  }
+
+  function removeJob(i) {
+    var j = jobs[i];
+    if (!j || j.status === 'run') return;
+    jobs.splice(i, 1);
+    if (active === i) { active = -1; showActive(); }
+    else if (active > i) active--;
+    renderQueue();
+    renderPicker();
+    if (!jobs.length) els.resultCard.classList.remove('show');
+  }
+
+  function addFiles(list) {
+    var bad = [];
+    var added = 0;
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      if (!/\.(pdf|jpe?g|png)$/i.test(f.name) &&
+          !/^(application\/pdf|image\/(jpeg|png))$/.test(f.type)) {
+        bad.push(f.name);
+        continue;
+      }
+      jobs.push({ file: f, status: 'wait', result: null, text: '', error: '' });
+      added++;
+    }
+    clearNote();
+    if (bad.length) {
+      // 其餘的照樣加進去，不要因為一個不合的檔就把整批擋掉
+      showErr('只吃得下 PDF 與 JPG／PNG 圖檔，這' + bad.length + '個沒有加進來：' + bad.join('、'));
+    } else if (added) {
+      clearErr();
+    }
+    renderQueue();
+  }
+
+  els.drop.addEventListener('click', function () { els.file.click(); });
+  els.file.addEventListener('change', function () {
+    if (els.file.files) addFiles(els.file.files);
+    els.file.value = '';   // 清掉才選得了同一個檔第二次
+  });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    els.drop.addEventListener(ev, function (e) { e.preventDefault(); els.drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    els.drop.addEventListener(ev, function (e) { e.preventDefault(); els.drop.classList.remove('over'); });
+  });
+  els.drop.addEventListener('drop', function (e) {
+    var dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length) addFiles(dt.files);
+  });
+  els.clearQueue.addEventListener('click', function () {
+    jobs = [];
+    active = -1;
+    clearErr(); clearNote();
+    els.resultCard.classList.remove('show');
+    renderQueue();
+    renderPicker();
+  });
+
+  function readFile(f) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(new Uint8Array(fr.result)); };
+      fr.onerror = function () { reject(new Error('讀不到這個檔案，可能被其他程式鎖住了')); };
+      fr.readAsArrayBuffer(f);
+    });
+  }
+
+  function renderTable(pages) {
+    var tb = els.pageTable.tBodies[0];
+    tb.innerHTML = '';
+    pages.forEach(function (p) {
+      var tr = tb.insertRow();
+      tr.insertCell().textContent = p.page;
+      tr.insertCell().textContent = p.source === 'ocr' ? 'OCR 辨識' : '文字層';
+      tr.insertCell().textContent = p.rotation ? '轉了 ' + p.rotation + '°' : (p.source === 'ocr' ? '未旋轉' : '—');
+      tr.insertCell().textContent = typeof p.confidence === 'number' ? Math.round(p.confidence) + '%' : '—';
+      tr.insertCell().textContent = p.paragraphs.join('').length;
+    });
+  }
+
+  // 待核對清單。讀的是預覽框轉出來的 pages，所以使用者改完字清單就跟著更新——
+  // 預覽框仍然是唯一真相，這份清單只讀它、不動它。
+  function renderAudit() {
+    var found = [];
+    try {
+      found = PW.auditPages(PW.textToPages(els.out.value));
+    } catch (e) {
+      // 待核對只是輔助，算不出來就安靜收起來，不要害使用者連字都拿不到
+      if (window.console) console.warn('[audit]', e);
+    }
+    els.auditList.innerHTML = '';
+    if (!found.length) { els.auditBox.classList.remove('show'); return; }
+    els.auditHead.textContent = '待核對（' + found.length + ' 處）';
+    found.slice(0, 200).forEach(function (f) {
+      var li = document.createElement('li');
+      var where = document.createElement('span');
+      where.textContent = '第 ' + f.page + ' 頁 第 ' + (f.r + 1) + ' 列第 ' + (f.c + 1) + ' 欄：';
+      var code = document.createElement('code');
+      code.textContent = f.text === '' ? '（空白）' : f.text;
+      var why = document.createElement('span');
+      why.textContent = '　' + f.why;
+      li.appendChild(where); li.appendChild(code); li.appendChild(why);
+      els.auditList.appendChild(li);
+    });
+    if (found.length > 200) {
+      var more = document.createElement('li');
+      more.textContent = '……還有 ' + (found.length - 200) + ' 處，改完上面幾處會重算。';
+      els.auditList.appendChild(more);
+    }
+    els.auditBox.classList.add('show');
+  }
+
+  var auditTimer = null;
+  els.out.addEventListener('input', function () {
+    saveActive();          // 隨手存回目前這個 job，切換檔案時才不會掉字
+    if (active >= 0 && jobs[active]) jobs[active].edited = true;
+    clearTimeout(auditTimer);
+    auditTimer = setTimeout(renderAudit, 300);
+  });
+
+  // ---- 哪一個檔顯示在預覽框裡 ----
+
+  /** 把畫面上的校對結果存回目前這個 job。切換、下載、打包前都要先叫它。 */
+  function saveActive() {
+    if (active >= 0 && jobs[active] && jobs[active].status === 'done') {
+      jobs[active].text = els.out.value;
+    }
+  }
+
+  // 離開前提醒。校對的字只存在這一頁的記憶體裡，按到頂欄的「回工具箱」或關掉分頁就全沒了。
+  // 只在真的有東西會掉的時候擋：正在轉，或有改過字還沒下載的檔。沒事也擋會讓人學會無視它。
+  function wouldLose() {
+    return !els.cancel.disabled || jobs.some(function (j) { return j.edited; });
+  }
+  window.addEventListener('beforeunload', function (e) {
+    if (!wouldLose()) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+
+  function doneJobs() {
+    return jobs.filter(function (j) { return j.status === 'done'; });
+  }
+
+  function renderPicker() {
+    var done = doneJobs();
+    els.pick.innerHTML = '';
+    jobs.forEach(function (j, i) {
+      if (j.status !== 'done') return;
+      var op = document.createElement('option');
+      op.value = String(i);
+      op.textContent = j.file.name;
+      els.pick.appendChild(op);
+    });
+    if (active >= 0) els.pick.value = String(active);
+    // 只有一個檔時這一排是多餘的，藏起來畫面才不會變吵
+    els.pickRow.hidden = done.length < 2;
+    els.dlZip.hidden = done.length < 2;
+    els.zipHint.hidden = done.length < 2;
+  }
+
+  /** 把 jobs[active] 的內容畫到預覽框、頁面表、待核對與 PDF 按鈕上 */
+  function showActive() {
+    var j = active >= 0 ? jobs[active] : null;
+    if (!j || j.status !== 'done') {
+      els.out.value = '';
+      renderTable([]);
+      els.dlPdf.hidden = true;
+      els.pdfHint.hidden = true;
+      clearNote();
+      return;
+    }
+    // 提醒是「這一個檔」的（轉了幾度、要不要人工校對），切到別的檔就要跟著換
+    if (j.note) showNote(j.note); else clearNote();
+    els.out.value = j.text;
+    renderTable(j.result.pages);
+    renderAudit();
+    var canPdf = j.result.pages.some(function (p) { return p.pdf; });
+    els.dlPdf.hidden = !canPdf;
+    els.pdfHint.hidden = !canPdf;
+    renderQueue();
+  }
+
+  els.pick.addEventListener('change', function () {
+    saveActive();
+    active = Number(els.pick.value);
+    showActive();
+  });
+
+  // ---- 轉換 ----
+
+  /** 一個 job 轉完之後要說的話。多檔時只對「目前顯示的那個」說，不然會洗版。 */
+  function noteFor(res, wantPdf, canPdf, chars) {
+    if (!chars) {
+      return '這份檔案沒有辨識出任何文字。整頁是照片或蓋章件的話，本來就辨識不出來。';
+    }
+    if (wantPdf && !canPdf) {
+      return '這份 PDF 每一頁本來就有文字層，不需要再做一份——直接拿原檔丟進 AF 比對工具就讀得到了。';
+    }
+    if (res.rotationInfo && !res.rotationInfo.confident) {
+      // 沒有手動轉向的選項了，所以要講得出使用者自己能做什麼
+      return '自動判斷頁面方向時把握不大，所以維持原樣沒有旋轉。'
+        + '若結果看起來像亂碼（掃描件是側躺的），請先把 PDF 轉正再丟進來。';
+    }
+    if (res.rotation) {
+      return '偵測到這份掃描件是側躺的，已自動轉 ' + res.rotation + '° 再辨識。'
+        + 'OCR 結果一定要人工校對後再送出，特別是數字、人名與金額。';
+    }
+    if (res.usedOcr) {
+      return 'OCR 結果一定要人工校對後再送出，特別是數字、人名與金額；'
+        + '底下的「待核對」列出了幾處看起來有問題的格子，可以先從那裡看起。';
+    }
+    return '';
+  }
+
+  function runOne(i, nth, total) {
+    var j = jobs[i];
+    var opts = {
+      langs: els.langs.value,
+      pageSpec: els.pageSpec.value,
+      merge: els.merge.checked,
+      wantPdf: els.wantPdf.checked,
+      title: j.file.name
+    };
+    var head = total > 1 ? '（檔案 ' + nth + '/' + total + '：' + j.file.name + '）' : '';
+    j.status = 'run';
+    renderQueue();
+    els.bar.value = 0;
+    els.status.textContent = head + '讀取檔案…';
+
+    return readFile(j.file).then(function (buf) {
+      return PWConvert.convert(buf, opts, function (p) {
+        if (typeof p.percent === 'number') els.bar.value = p.percent;
+        els.status.textContent = head + p.message
+          + (p.total ? '（' + (p.index + 1 || '') + '/' + p.total + '）' : '');
+      }, signal);
+    }).then(function (res) {
+      j.status = 'done';
+      j.result = res;
+      j.text = PW.pagesToText(res.pages);
+      var chars = res.pages.reduce(function (n, p) { return n + p.paragraphs.join('').length; }, 0);
+      var canPdf = opts.wantPdf && res.pages.some(function (p) { return p.pdf; });
+      j.note = noteFor(res, opts.wantPdf, canPdf, chars);
+      j.chars = chars;
+      // 第一個轉好的就顯示出來，使用者可以邊等邊校對前面的
+      if (active < 0) { active = i; showActive(); }
+      else if (active === i) showActive();
+      els.resultCard.classList.add('show');
+      renderQueue();
+      renderPicker();
+    }, function (e) {
+      // 一個檔壞掉不該拖垮整批：記下來，繼續下一個
+      j.status = signal && signal.aborted ? 'skip' : 'err';
+      j.error = e && e.message ? e.message : String(e);
+      renderQueue();
+    });
+  }
+
+  els.run.addEventListener('click', function () {
+    if (!jobs.length) return;
+    clearErr(); clearNote();
+    setBusy(true);
+    signal = { aborted: false };
+
+    // 還沒轉成功的先轉（失敗、取消的也算）——一批十個檔卡在第七個時，
+    // 不該叫使用者把前六個大檔重跑一次。
+    var todo = [];
+    jobs.forEach(function (j, i) { if (j.status !== 'done') todo.push(i); });
+    // 全部都轉好了還按，就是設定改了要重跑整份（畫面上的提示要人「先拿一兩頁試」，
+    // 試完一定會回來改頁碼範圍再按一次，那條路不能斷）
+    if (!todo.length) jobs.forEach(function (j, i) { todo.push(i); });
+    todo.forEach(function (i) {
+      jobs[i].status = 'wait'; jobs[i].result = null; jobs[i].text = '';
+      jobs[i].error = ''; jobs[i].note = ''; jobs[i].chars = 0; jobs[i].edited = false;
+    });
+    // 重跑時舊的顯示要一併退掉，不然預覽框裡留著上一輪的字
+    if (active >= 0 && jobs[active] && jobs[active].status === 'wait') { active = -1; showActive(); }
+    if (active < 0) els.resultCard.classList.remove('show');   // 空的結果區不要掛在那裡
+    renderPicker();
+    var total = todo.length;
+
+    var chain = Promise.resolve();
+    todo.forEach(function (i, n) {
+      chain = chain.then(function () {
+        if (signal && signal.aborted) { if (jobs[i].status === 'wait') jobs[i].status = 'skip'; return; }
+        return runOne(i, n + 1, total);
+      });
+    });
+
+    chain.then(function () {
+      els.bar.value = 100;
+      var ok = jobs.filter(function (j) { return j.status === 'done'; });
+      var bad = jobs.filter(function (j) { return j.status === 'err'; });
+      var chars = ok.reduce(function (n, j) { return n + (j.chars || 0); }, 0);
+      var pages = ok.reduce(function (n, j) { return n + j.result.pages.length; }, 0);
+      els.status.textContent = total > 1
+        ? '完成：' + ok.length + '/' + total + ' 個檔，共 ' + pages + ' 頁 ' + chars + ' 字。'
+        : '完成：' + pages + ' 頁，共 ' + chars + ' 字。';
+      if (bad.length) {
+        showErr('有 ' + bad.length + ' 個檔沒轉成功：'
+          + bad.map(function (j) { return j.file.name + '（' + j.error + '）'; }).join('；'));
+      }
+      var cur = active >= 0 ? jobs[active] : null;
+      if (cur && cur.note) showNote(cur.note);
+      renderQueue();
+      renderPicker();
+      if (ok.length) els.out.focus();
+    }).then(function () {
+      setBusy(false);
+      signal = null;
+    });
+  });
+
+  els.cancel.addEventListener('click', function () {
+    if (signal) signal.aborted = true;
+    els.status.textContent = '取消中…（做完手上這一格或這一頁就停）';
+  });
+
+  function download(bytes, name, mime) {
+    var blob = new Blob([bytes], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  // 預覽框是內容的唯一真相；版面（欄寬、合併、紙張方向）另外由轉檔時量到的資料補上。
+  // 使用者若改動了表格形狀，core.js 會發現對不上而自動退回平均欄寬、不合併。
+  function pagesOf(job, text) {
+    var pages = PW.textToPages(text);
+    // 「只要內容」：表格攤平、去縮排、不帶 layout。字級行距紙張另外由 autoLayout:false 關掉。
+    if (plainFmt()) return PW.plainPages(pages);
+    if (!job || !job.result) return pages;
+    var byNo = {};
+    job.result.pages.forEach(function (p) { if (p.layout) byNo[p.page] = p.layout; });
+    pages.forEach(function (p) { if (byNo[p.page]) p.layout = byNo[p.page]; });
+    return pages;
+  }
+
+  /** 兩種格式共用的 buildDocx 設定 */
+  function docxOpts(title) {
+    return {
+      title: title,
+      pageBreaks: els.pageBreaks.checked,
+      pageMarker: els.keepMarker.checked ? '第 {n} 頁' : '',
+      // autoLayout:false 會整組關掉「照原稿的紙張、字級、行距」，退回 A4 與預設值
+      autoLayout: !plainFmt(),
+      now: new Date().toISOString().replace(/\.\d+Z$/, 'Z')
+    };
+  }
+
+  function activeJob() {
+    saveActive();
+    return active >= 0 ? jobs[active] : null;
+  }
+
+  function docxBytes(job) {
+    var name = PW.outputName(job.file.name, 'docx');
+    return {
+      name: name,
+      bytes: PW.buildDocx(pagesOf(job, job.text),
+        docxOpts(name.replace(/\.docx$/, '')), fflate.zipSync)
+    };
+  }
+
+  els.dlDocx.addEventListener('click', function () {
+    clearErr();
+    var job = activeJob();
+    if (!job) { showErr('還沒有轉換結果'); return; }
+    try {
+      var out = docxBytes(job);
+      download(out.bytes, out.name,
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+      job.edited = false;
+    } catch (e) {
+      showErr('產生 Word 檔失敗：' + (e && e.message ? e.message : e));
+    }
+  });
+
+  // 一次把所有轉好的檔包成一個 zip。檔名撞在一起時 uniqueNames 會補 (2)(3)——
+  // zip 分大小寫、Windows 不分，撞名在 Windows 上會直接少一個檔而且看不出來。
+  els.dlZip.addEventListener('click', function () {
+    clearErr();
+    saveActive();
+    var done = doneJobs();
+    if (!done.length) { showErr('還沒有轉換結果'); return; }
+    els.dlZip.disabled = true;
+    var old = els.dlZip.textContent;
+    els.dlZip.textContent = '打包中…';
+    try {
+      var names = PW.uniqueNames(done.map(function (j) { return PW.outputName(j.file.name, 'docx'); }));
+      var entries = {};
+      done.forEach(function (j, i) {
+        entries[names[i]] = PW.buildDocx(pagesOf(j, j.text),
+          docxOpts(names[i].replace(/\.docx$/, '')), fflate.zipSync);
+      });
+      // 已經是壓縮過的 docx，再壓一次只是浪費時間，所以 level 0
+      var zip = fflate.zipSync(entries, { level: 0, mtime: new Date(1980, 0, 1) });
+      download(zip, '轉檔結果.zip', 'application/zip');
+      done.forEach(function (j) { j.edited = false; });
+    } catch (e) {
+      showErr('打包失敗：' + (e && e.message ? e.message : e));
+    }
+    els.dlZip.disabled = false;
+    els.dlZip.textContent = old;
+  });
+
+  els.dlPdf.addEventListener('click', function () {
+    clearErr();
+    var job = activeJob();
+    if (!job || !job.result) { showErr('還沒有轉換結果'); return; }
+    els.dlPdf.disabled = true;
+    var old = els.dlPdf.textContent;
+    els.dlPdf.textContent = '組裝中…';
+    PW.buildSearchablePdf(PDFLib, {
+      pages: job.result.pages,
+      originalBytes: job.result.originalBytes,
+      title: PW.outputName(job.file.name, 'pdf').replace(/\.pdf$/, '')
+    }).then(function (bytes) {
+      download(bytes, PW.outputName(job.file.name, 'pdf'), 'application/pdf');
+    }).catch(function (e) {
+      showErr('產生 PDF 失敗：' + (e && e.message ? e.message : e));
+    }).then(function () {
+      els.dlPdf.disabled = false;
+      els.dlPdf.textContent = old;
+    });
+  });
+
+  els.dlTxt.addEventListener('click', function () {
+    clearErr();
+    var job = activeJob();
+    if (!job) { showErr('還沒有轉換結果'); return; }
+    try {
+      var name = PW.outputName(job.file.name, 'txt');
+      var text = PW.buildPlainText(pagesOf(job, job.text), {
+        pageMarker: els.keepMarker.checked ? '第 {n} 頁' : ''
+      });
+      download(new TextEncoder().encode('\ufeff' + text), name, 'text/plain;charset=utf-8');
+      job.edited = false;
+    } catch (e) {
+      showErr('產生純文字檔失敗：' + (e && e.message ? e.message : e));
+    }
+  });
+
+  renderQueue();
+}());
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@
 
 - **給與・人事**：日期期間計算、均俸（薪）試算、年終工作獎金、退休金試算（含兩時點比較）、休假・國旅卡（含教師兼行政、實務訓練期間）、健保・勞保、AF 比對
 - **立法・法制**：條文對照表產生器（含制定案）、彙整各次提案及附表修正、研析意見歷次對照表、草案意見表產生器
-- **轉檔・PDF**：PDF 切檔壓縮、決定書切案工具
+- **轉檔・PDF**：PDF 切檔壓縮、決定書切案工具、掃描 PDF 轉 Word（本機 OCR，需在 GitHub Pages 版使用）
 - **圖表**：圖表工具（10 種填表產生器＋153 張範本）、QR Code
 - **立法・提案**：立法院提案下載器（需在 GitHub Pages 版使用，資料來自 v2.ly.govapi.tw；Word 以立法院原始檔名下載，建議檔名見索引 CSV）
 - **立法・公報**：公報發言節錄器（依期間搜尋需在 GitHub Pages 版使用，資料來自 ly.govapi.tw；單份公報 .doc／.docx 兩版皆可）
@@ -22,6 +22,7 @@
 | `index.html` | 工具箱主頁與大部分工具（單一檔案） |
 | `cmaps.json` | PDF 中日韓字碼對照表（pdf.js CMap，用到才載入） |
 | `dd/`、`data/diagrams.json` | 圖表工具程式與範本 |
+| `ocr/` | 掃描 PDF 轉 Word（含 Tesseract、PaddleOCR 模型，約 50 MB；`ocr/vendor/README.md` 有各元件版本與授權） |
 | `life/` | 擇日、文王卦、繩結、居家修繕（含 three.js 與 3D 模型） |
 
 純靜態網站，不需建置；用任何靜態主機（或 GitHub Pages）開啟 `index.html` 即可。
@@ -29,7 +30,8 @@
 ## 第三方元件與來源
 
 - 圖表範本：[cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)（MIT License・Cathryn Lavery）
-- 圖表工具、擇日、文王卦、童軍繩結、居家修繕、公報發言節錄器、立法院提案下載器：程式取自 gongwu-calc 系列網站（diagram-design.pages.dev、lookagoodday.pages.dev、wen-wang-gua.pages.dev、scout-rope.pages.dev、easyfix-8tn.pages.dev），調整配色與嵌入方式
+- 圖表工具、擇日、文王卦、童軍繩結、居家修繕、公報發言節錄器、立法院提案下載器、掃描 PDF 轉 Word：程式取自 gongwu-calc 系列網站（diagram-design.pages.dev、lookagoodday.pages.dev、wen-wang-gua.pages.dev、scout-rope.pages.dev、easyfix-8tn.pages.dev），調整配色與嵌入方式
+- 文字辨識：[Tesseract.js](https://tesseract.projectnaptha.com/) 5.1.1 與 tessdata（Apache-2.0）、[ONNX Runtime Web](https://onnxruntime.ai/)（MIT）、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) 辨識模型（Apache-2.0）、[fflate](https://github.com/101arrowz/fflate)（MIT）
 - [three.js](https://threejs.org/)（MIT）、[rough.js](https://roughjs.com/)（MIT）
 - CDN 載入：[pdf.js](https://mozilla.github.io/pdf.js/)（Apache-2.0，CMap 檔亦取自 pdf.js 發行版）、[pdf-lib](https://pdf-lib.js.org/)（MIT）、[JSZip](https://stuk.github.io/jszip/)（MIT/GPLv3）、[SheetJS](https://sheetjs.com/)（Apache-2.0）、[jsPDF](https://github.com/parallax/jsPDF)（MIT）、[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT）
 

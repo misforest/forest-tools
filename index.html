@@ -1153,6 +1153,16 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
   </div>
   <style>@keyframes trBlink{50%{opacity:.15}}#v-tab-recorder .drow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#dde5df)}</style>
 </div></section>
+<!-- ============ 掃描 PDF 轉 Word ============ -->
+<section class="view" id="v-scan-to-word" hidden><div class="wrap">
+  <div class="crumb" style="margin-top:22px"><a href="#">工具總覽</a> ／ 轉檔・OCR</div>
+  <div class="box" id="swClaude" hidden style="border-color:var(--wood);margin-top:12px">
+    <h1 style="font-size:32px">掃描 PDF 轉 Word</h1>
+    <p>把掃描件（沒有文字層的 PDF，或 JPG／PNG）在本機辨識成可編輯的 .docx，也能產生有文字層的 PDF。辨識引擎（Tesseract 與選用的高準確度 PaddleOCR）需要約 50 MB 的模型檔與 WebAssembly，Claude 網站無法提供，請改開工具箱的 GitHub Pages 版。</p>
+    <p><a class="btn p" href="https://misforest.github.io/forest-tools/#scan-to-word" target="_blank" rel="noopener">開啟可辨識的版本 ↗</a></p>
+  </div>
+  <iframe class="lifeframe" id="swFrame" data-src="ocr/index.html" data-auto="1" title="掃描 PDF 轉 Word" style="display:block;width:100%;border:0;height:1100px" loading="lazy"></iframe>
+</div></section>
 <!-- ============ 擇日小工具 ============ -->
 <section class="view" id="v-good-day" hidden><div class="wrap">
   <div class="crumb" style="margin-top:22px"><a href="#">工具總覽</a> ／ 生活・擇日</div>
@@ -1904,7 +1914,7 @@ function batch(text,incl,way){
 }
 
 /* ---------------- 路由與分頁 ---------------- */
-const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","ly-bill-downloader","ly-gazette-excerpt","tab-recorder","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
+const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","scan-to-word","ly-bill-downloader","ly-gazette-excerpt","tab-recorder","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
 function route(){
   const h=location.hash.replace(/^#\/?/,"");const r=ROUTES.includes(h)?h:(/^diagram(-|$)/.test(h)?"diagram":"");if(r==="diagram")loadDD();const lf=$("#v-"+r+" .lifeframe");if(lf)lifeOpen(lf);
   $$(".view").forEach(v=>v.hidden=v.id!=="v-"+(r||"home"));
@@ -1931,7 +1941,7 @@ const TOOLS=[
 ["草案意見表產生器","#draft-opinion",["立法/法制"],"把修正草案對照表加上空白「本總處意見」欄，產出 A4 意見表，格式設好供填寫。",["法制"],1],
 ["決定書切案工具","#decision-split",["保障"],"保訓會決定書 PDF（含有密碼的檔）整批依案切分，以當事人姓名命名並加密打包下載。",["保障","切案"],1],
 ["AF與薪資清冊比對","#af",["給與"],"AF 與薪資清冊逐人逐欄比對：直式薪冊自動轉置、智慧對應建議、表別分流、同名同姓以輔助欄區分，差異一鍵匯出。",["給與","比對"],1],
-["掃描 PDF 轉 Word","https://pdftoword-7z5.pages.dev",["轉檔"],"掃描件 OCR 成可編輯的 Word，也可產生有文字層的 PDF。",["轉檔","OCR"]],
+["掃描 PDF 轉 Word","#scan-to-word",["轉檔"],"掃描件在本機 OCR 成可編輯的 Word，也可產生有文字層的 PDF；含選用的高準確度辨識。請用 GitHub Pages 版開啟。",["轉檔","OCR"],1],
 ["PDF 切檔壓縮","#pdf-cut",["轉檔"],"依頁數或大小切檔、壓縮掃描頁、擷取／刪除／合併頁面、轉文字；切檔預設對照 Claude 的上傳限制，支援有密碼的檔案。",["轉檔","PDF","壓縮"],1],
 ["圖表工具","#diagram",["圖表"],"填表格產生流程圖、泳道圖、組織圖、關係圖、家系圖、甘特圖、時間軸、分層圖、金字塔、四象限，另有 153 張範本可改字；下載的 Word 可直接修改。",["圖表","公文","流程圖"],1],
 ["QR Code 產生器","#qrcode",["圖表"],"把網址或文字做成可印刷的 QR Code，可加名稱與標誌，也能整批做好打包或排成 A4 PDF。",["圖表","網址"],1],
@@ -5398,6 +5408,7 @@ function gazetteExcerptTool(){
 }
 
 /* ---------------- 生活類工具（同源內嵌頁） ---------------- */
+if(window.claude){const f=document.getElementById("swFrame");if(f)f.remove();const n=document.getElementById("swClaude");if(n)n.hidden=false;}
 function lifeOpen(f){if(f.dataset.on)return;f.dataset.on="1";f.addEventListener("load",()=>{let w,d;try{w=f.contentWindow;d=f.contentDocument;}catch(e){return;}if(!d)return;
   const top=y=>{const r=f.getBoundingClientRect();window.scrollTo({top:Math.max(0,window.scrollY+r.top-90+(+y||0)),behavior:"auto"});};
   try{w.scrollTo=function(a,b){top(typeof a==="object"&&a?a.top:b);};w.scroll=w.scrollTo;w.Element.prototype.scrollIntoView=function(){const r=this.getBoundingClientRect();top(r.top);};}catch(e){}
