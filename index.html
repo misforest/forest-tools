@@ -1016,6 +1016,57 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
     <p class="note" style="margin-top:10px">切分邊界＝決定書抬頭頁；姓名取自「復審人／再申訴人／申訴人／申請人」欄，去識別化字元照抄。<b>下載前請核對姓名清單</b>；同名自動加 _2 流水號。下載檔（含單案）均為密碼加密 ZIP（zip 傳統加密），Windows 檔案總管、7-Zip 解壓時輸入密碼即可；中文檔名帶 UTF-8 標記。密碼不保存、不外傳。</p>
   </div>
 </div></section>
+<!-- ============ 直播分頁錄音機 ============ -->
+<section class="view tool" id="v-tab-recorder" hidden><div class="wrap">
+  <div class="crumb"><a href="#">工具總覽</a> ／ 會議・錄音</div>
+  <h1>直播分頁錄音機</h1>
+  <p class="lead">錄下另一個瀏覽器分頁的聲音（例如立法院 IVOD、會議直播），每段錄滿自動存檔並無縫續錄；錄好的 .webm 也能在本機轉成 .mp4。全程在你的瀏覽器裡進行，不上傳任何資料。</p>
+  <div class="tabs" role="tablist" data-g="tr">
+    <button role="tab" data-t="rec" aria-selected="true">錄下直播</button><button role="tab" data-t="conv">轉檔 MP4</button>
+  </div>
+  <div data-p="tr-rec">
+    <div class="box" id="trClaude" hidden style="border-color:var(--wood)">
+      <h2>在 Claude 裡無法錄音</h2>
+      <p>Claude 網站的安全框架會封鎖「分享分頁」，所以這裡抓不到聲音。請改開工具箱的 GitHub Pages 版，用電腦版 Chrome 或 Edge 錄音；錄好的檔可以回到這裡的「轉檔 MP4」轉換。</p>
+      <p><a class="btn p" id="trGh" href="https://misforest.github.io/forest-tools/#tab-recorder" target="_blank" rel="noopener">開啟可錄音的版本 ↗</a></p>
+      <p class="note">網址：misforest.github.io/forest-tools/#tab-recorder</p>
+    </div>
+    <div id="trUi">
+      <div class="box">
+        <h2>怎麼錄</h2>
+        <ol style="margin:0;padding-inline-start:1.4em;line-height:1.9">
+          <li>按「開始錄音」，在跳出的視窗選「<b>分頁</b>」，點正在播直播的那個分頁，並勾選「<b>同時分享分頁音訊</b>」。</li>
+          <li>錄音中可切到其他分頁做事，不影響收音；直播分頁的聲音你仍聽得到。</li>
+          <li>每段錄滿設定長度會自動存檔並接著錄（瀏覽器第一次會詢問「允許下載多個檔案」，請允許）。</li>
+        </ol>
+        <p class="note" style="color:#8c1d18">限電腦版 Chrome／Edge；手機瀏覽器不支援分頁音訊擷取。錄音期間請勿關閉本分頁，也不要切到工具箱的其他工具（會自動收尾存檔）。</p>
+      </div>
+      <div class="box">
+        <label class="f" style="max-width:420px"><span>自動切檔長度（每 30 分鐘約 15 MB，方便上傳與備份）</span>
+          <select id="trSeg"><option value="30" selected>每 30 分鐘</option><option value="60">每 60 分鐘</option><option value="0">不切檔</option></select></label>
+        <p id="trTime" hidden style="font:700 40px/1.2 var(--mono,ui-monospace,monospace);margin:12px 0 4px;color:var(--g9)"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#c0392b;margin-inline-end:10px;vertical-align:middle;animation:trBlink 1s steps(2) infinite"></span><span id="trClock">00:00:00</span></p>
+        <p class="note" id="trSub" hidden></p>
+        <button class="btn p" id="trGo" style="margin-top:8px">開始錄音</button>
+        <p class="err" id="trErr" hidden></p>
+      </div>
+      <div class="box" id="trFilesBox" hidden><h2>已存檔案</h2><p class="note">若沒有自動下載，按「下載」可再存一次。</p><div id="trFiles"></div></div>
+    </div>
+  </div>
+  <div data-p="tr-conv" hidden>
+    <div class="box">
+      <h2>.webm 轉 .mp4（AAC 音訊）</h2>
+      <p>轉成 .mp4 後，手機、通訊軟體、公務簽核系統都能直接播放。用瀏覽器內建的編碼器在本機轉換，檔案不外流。剛在「錄下直播」錄好的檔，可直接按「轉換剛剛錄的檔」。</p>
+      <p class="note">建議單檔 30 分鐘以內；過長的檔案解碼時會用掉大量記憶體。需要電腦版 Chrome／Edge（Windows 或 Mac）。</p>
+      <div class="row" style="margin-top:10px">
+        <label class="btn p">選擇 .webm 音檔（可多選）<input type="file" id="trCFile" accept=".webm,audio/webm,video/webm" multiple hidden></label>
+        <button class="btn s" id="trCRec" hidden></button>
+      </div>
+      <p class="err" id="trCErr" hidden></p>
+    </div>
+    <div class="box" id="trCBox" hidden><h2>轉檔結果</h2><p class="note">完成即自動下載，也可按「下載」再存一次。</p><div id="trCFiles"></div></div>
+  </div>
+  <style>@keyframes trBlink{50%{opacity:.15}}#v-tab-recorder .drow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#dde5df)}</style>
+</div></section>
 <!-- ============ 擇日小工具 ============ -->
 <section class="view" id="v-good-day" hidden><div class="wrap">
   <div class="crumb" style="margin-top:22px"><a href="#">工具總覽</a> ／ 生活・擇日</div>
@@ -1767,7 +1818,7 @@ function batch(text,incl,way){
 }
 
 /* ---------------- 路由與分頁 ---------------- */
-const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
+const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","tab-recorder","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
 function route(){
   const h=location.hash.replace(/^#\/?/,"");const r=ROUTES.includes(h)?h:(/^diagram(-|$)/.test(h)?"diagram":"");if(r==="diagram")loadDD();const lf=$("#v-"+r+" .lifeframe");if(lf)lifeOpen(lf);
   $$(".view").forEach(v=>v.hidden=v.id!=="v-"+(r||"home"));
@@ -1788,7 +1839,7 @@ const TOOLS=[
 ["立法院提案下載器",O+"#/ly-bill-downloader",["立法/法制"],"依屆別、會期與關鍵字查詢立法院議案提案，勾選後大批下載 Word 原檔並附索引 CSV；官方資料連不上時自動改用第三方來源。",["立法","下載"]],
 ["條文對照表產生器","#compare-table",["立法/法制"],"匯入各提案三欄對照表 .docx，自動辨識提案人與會期、依條號對齊整案（含章節名、自動編號款次），產出 A3 差異對照表；另有單條手動與制定案（依內容配對）。",["立法","對照表"],1],
 ["彙整各次提案及附表修正","#proposal-merge",["立法/法制"],"匯入多份 .docx 對照表，條文與附表一併跨提案對齊併欄、逐格比對，可加說明欄與審查意見欄，產出 A3 橫式對照表。",["立法","對照表"],1],
-["直播分頁錄音機",O+"#/tab-recorder",["會議"],"錄下直播分頁的聲音（立法院 IVOD、會議直播），每 30 分鐘自動切檔，可再轉 MP4。",["會議","錄音"]],
+["直播分頁錄音機","#tab-recorder",["會議"],"錄下直播分頁的聲音（立法院 IVOD、會議直播），每 30 分鐘自動切檔，可再轉 MP4。錄音請用 GitHub Pages 版開啟。",["會議","錄音"],1],
 ["公報發言節錄器",O+"#/ly-gazette-excerpt",["立法/法制"],"指定日期區間，列出各場公報列席與發言者，切出指定人員發言及委員提問，或以關鍵字搜尋；輸出 Word／Markdown／CSV。",["立法","公報"]],
 ["研析意見歷次對照表","#opinion-history",["立法/法制"],"把同一草案歷次版本的條文異動與研析意見並排成 A3 表（.docx）；可載入既有歷次表再加新版本。",["法制"],1],
 ["草案意見表產生器","#draft-opinion",["立法/法制"],"把修正草案對照表加上空白「本總處意見」欄，產出 A4 意見表，格式設好供填寫。",["法制"],1],
@@ -3999,6 +4050,95 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
   dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("on");const f=e.dataTransfer.files[0];if(f)handle(f);});$("#dsFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)handle(f);});
   $("#dsFile").closest("label").addEventListener("click",e=>{if(!/^[\x21-\x7E]{4,32}$/.test($("#dsPw").value)){e.preventDefault();getPw();}});
   try{(window.__forestTest=window.__forestTest||{}).ds={detect,get cases(){return cases;},names,zip:async pw=>{const nm=names(),o=await split(cases);return PDFU.zipCrypto(o.map((d,i)=>({name:nm[i]+".pdf",data:d})),pw);}};}catch(e){}
+}
+/* 精簡 MP4 封裝：單一 AAC-LC 音軌、moov 在前（fast start）。frames＝每格 1024 取樣的原始 AAC 幀 */
+const MP4AAC=(()=>{
+  const u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],u16=n=>[n>>>8&255,n&255],str=s=>[...s].map(c=>c.charCodeAt(0));
+  const box=(type,...parts)=>{const body=[].concat(...parts);return u32(body.length+8).concat(str(type),body);};
+  const full=(type,v,f,...parts)=>box(type,[v],u32(f).slice(1),...parts);
+  const MATRIX=[].concat(u32(0x10000),u32(0),u32(0),u32(0),u32(0x10000),u32(0),u32(0),u32(0),u32(0x40000000));
+  const RATES=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350];
+  function asc(sr,ch){const i=RATES.indexOf(sr);if(i<0)throw new Error("不支援的取樣率 "+sr);return[(2<<3)|(i>>1),((i&1)<<7)|(ch<<3)];}
+  function mux(frames,sr,ch,cfg,bitrate){
+    const dsi=cfg&&cfg.length?[...cfg]:asc(sr,ch),n=frames.length,dur=n*1024,ms=Math.round(dur/sr*1000),t=Math.floor(Date.now()/1000)+2082844800;
+    const desc=(tag,b)=>[tag,b.length].concat(b);
+    const esds=full("esds",0,0,desc(3,[0,1,0].concat(desc(4,[0x40,0x15,0,0,0].concat(u32(bitrate||128000),u32(bitrate||128000),desc(5,dsi))),desc(6,[2]))));
+    const mp4a=box("mp4a",[0,0,0,0,0,0],u16(1),[0,0,0,0,0,0,0,0],u16(ch),u16(16),u16(0),u16(0),u32(sr<<16>>>0),esds);
+    const sizes=frames.map(f=>f.length);
+    const stbl=off=>box("stbl",full("stsd",0,0,u32(1),mp4a),full("stts",0,0,u32(1),u32(n),u32(1024)),full("stsc",0,0,u32(1),u32(1),u32(n),u32(1)),
+      full("stsz",0,0,u32(0),u32(n),[].concat(...sizes.map(u32))),full("stco",0,0,u32(1),u32(off)));
+    const moov=off=>box("moov",
+      full("mvhd",0,0,u32(t),u32(t),u32(1000),u32(ms),u32(0x10000),u16(0x100),new Array(10).fill(0),MATRIX,new Array(24).fill(0),u32(2)),
+      box("trak",full("tkhd",0,3,u32(t),u32(t),u32(1),u32(0),u32(ms),new Array(8).fill(0),u16(0),u16(0),u16(0x100),u16(0),MATRIX,u32(0),u32(0)),
+        box("mdia",full("mdhd",0,0,u32(t),u32(t),u32(sr),u32(dur),u16(0x55c4),u16(0)),
+          full("hdlr",0,0,u32(0),str("soun"),new Array(12).fill(0),str("SoundHandler"),[0]),
+          box("minf",full("smhd",0,0,u16(0),u16(0)),box("dinf",full("dref",0,0,u32(1),full("url ",0,1))),stbl(off)))));
+    const ftyp=box("ftyp",str("isom"),u32(512),str("isom"),str("iso2"),str("mp41"));
+    const total=sizes.reduce((a,b)=>a+b,0),head=ftyp.length+moov(0).length;
+    const mv=moov(head+8),out=new Uint8Array(ftyp.length+mv.length+8+total);
+    out.set(ftyp,0);out.set(mv,ftyp.length);let p=ftyp.length+mv.length;out.set(u32(total+8),p);out.set(str("mdat"),p+4);p+=8;
+    for(const f of frames){out.set(f,p);p+=f.length;}return out;}
+  return{mux};
+})();
+/* ---------------- 直播分頁錄音機 ---------------- */
+{
+  const inClaude=!!window.claude,fmt=s=>{s=s|0;return[s/3600|0,s%3600/60|0,s%60].map(x=>String(x).padStart(2,"0")).join(":");};
+  const show=(el,m)=>{el.textContent=m||"";el.hidden=!m;};
+  $("#trClaude").hidden=!inClaude;$("#trUi").hidden=inClaude;
+  const files=[],recorded=[];let stream=null,rec=null,chunks=[],part=0,segMin=30,active=false,t0=0,segT0=0,tick=null,stamp="";
+  const mime=window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"audio/webm";
+  const row=(list,i,name,info)=>`<div class="drow"><span>${esc(name)}</span><span class="note" data-info>${esc(info)}</span><button class="btn s" data-dl="${i}">下載</button></div>`;
+  function drawFiles(){$("#trFilesBox").hidden=!files.length;$("#trFiles").innerHTML=files.map((f,i)=>row(files,i,f.name,(f.blob.size/1048576).toFixed(1)+" MB")).join("");}
+  $("#trFiles").addEventListener("click",e=>{const i=e.target.dataset.dl;if(i!=null)saveBlob(files[+i].name,files[+i].blob);});
+  function startSeg(as){chunks=[];part++;segT0=Date.now();rec=new MediaRecorder(as,{mimeType:mime});
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};rec.onstop=()=>{savePart();if(active)startSeg(as);else cleanup();};rec.start(1000);
+    $("#trSub").textContent="錄音中・第 "+part+" 段"+(segMin?"（每 "+segMin+" 分鐘切檔）":"（不切檔）");}
+  function savePart(){if(!chunks.length)return;const blob=new Blob(chunks,{type:"audio/webm"});chunks=[];const name="直播錄音_"+stamp+"_p"+String(part).padStart(2,"0")+".webm";
+    files.push({name,blob});recorded.push({name,blob});drawFiles();refreshRec();saveBlob(name,blob);}
+  const guard=e=>{e.preventDefault();e.returnValue="";};
+  const stop=()=>{if(!active)return;active=false;if(rec&&rec.state!=="inactive")rec.stop();else cleanup();};
+  const onLeave=()=>{if(location.hash!=="#tab-recorder")stop();};
+  function cleanup(){clearInterval(tick);tick=null;active=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;rec=null;
+    window.removeEventListener("beforeunload",guard);window.removeEventListener("hashchange",onLeave);$("#trGo").textContent="開始錄音";$("#trTime").hidden=$("#trSub").hidden=true;$("#trSeg").disabled=false;}
+  $("#trGo").addEventListener("click",async()=>{if(active){stop();return;}show($("#trErr"),"");
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder){show($("#trErr"),"這個瀏覽器不支援分頁音訊擷取，請改用電腦版 Chrome 或 Edge。");return;}
+    let s;try{s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});}catch(e){if(e&&e.name!=="NotAllowedError")show($("#trErr"),"無法開始擷取："+(e.message||e.name));return;}
+    const at=s.getAudioTracks();if(!at.length){s.getTracks().forEach(t=>t.stop());show($("#trErr"),"沒有抓到聲音。請重試，選分頁時記得勾選「同時分享分頁音訊」。");return;}
+    s.getVideoTracks().forEach(t=>t.stop());stream=s;segMin=+$("#trSeg").value;const d=new Date();
+    stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"_"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0");
+    part=0;active=true;t0=Date.now();$("#trGo").textContent="停止並存檔";$("#trTime").hidden=$("#trSub").hidden=false;$("#trSeg").disabled=true;
+    window.addEventListener("beforeunload",guard);window.addEventListener("hashchange",onLeave);at[0].addEventListener("ended",stop);
+    startSeg(new MediaStream(at));
+    tick=setInterval(()=>{$("#trClock").textContent=fmt((Date.now()-t0)/1000);if(segMin&&(Date.now()-segT0)/60000>=segMin&&rec&&rec.state==="recording")rec.stop();},500);});
+  /* 轉檔 */
+  let converting=false;const outs=[];
+  function refreshRec(){const b=$("#trCRec");b.hidden=!recorded.length;b.disabled=converting;b.textContent="轉換剛剛錄的檔（"+recorded.length+" 個）";}
+  async function convertOne(blob,setState){setState("解碼中…");const ac=new AudioContext({sampleRate:48000});let buf;
+    try{buf=await ac.decodeAudioData(await blob.arrayBuffer());}catch(e){throw new Error("無法解碼，檔案可能毀損或不是音檔。");}finally{ac.close();}
+    const ch=Math.min(2,buf.numberOfChannels),sr=buf.sampleRate,br=ch>1?128000:96000,cfg={codec:"mp4a.40.2",sampleRate:sr,numberOfChannels:ch,bitrate:br};
+    const sup=await AudioEncoder.isConfigSupported(cfg).catch(()=>({supported:false}));if(!sup.supported)throw new Error("這個瀏覽器不支援 AAC 編碼，請改用電腦版 Chrome／Edge（Windows 或 Mac）。");
+    const frames=[];let asc=null,encErr=null;
+    const enc=new AudioEncoder({output:(c,m)=>{const u=new Uint8Array(c.byteLength);c.copyTo(u);frames.push(u);if(m&&m.decoderConfig&&m.decoderConfig.description){const d=m.decoderConfig.description;asc=new Uint8Array(d.buffer?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d);}},error:e=>{encErr=e;}});
+    enc.configure(cfg);const chans=[];for(let c=0;c<ch;c++)chans.push(buf.getChannelData(c));const total=buf.length;
+    for(let off=0;off<total;off+=sr){const n=Math.min(sr,total-off),data=new Float32Array(n*ch);for(let c=0;c<ch;c++)data.set(chans[c].subarray(off,off+n),c*n);
+      const ad=new AudioData({format:"f32-planar",sampleRate:sr,numberOfFrames:n,numberOfChannels:ch,timestamp:Math.round(off/sr*1e6),data});enc.encode(ad);ad.close();if(encErr)throw encErr;
+      if(off/sr%15===0){setState("編碼中… "+Math.round(off/total*100)+"%");await new Promise(r=>setTimeout(r));}}
+    await enc.flush();enc.close();if(encErr)throw encErr;if(!frames.length)throw new Error("編碼後沒有資料。");
+    return new Blob([MP4AAC.mux(frames,sr,ch,asc,br)],{type:"video/mp4"});}
+  async function runConvert(items){if(converting||!items.length)return;show($("#trCErr"),"");
+    if(typeof AudioEncoder==="undefined"){show($("#trCErr"),"這個瀏覽器不支援 WebCodecs，請更新到新版電腦版 Chrome／Edge。");return;}
+    converting=true;refreshRec();$("#trCBox").hidden=false;
+    for(const it of items){const name=it.name.replace(/\.webm$/i,"")+".mp4",i=outs.length;outs.push({name,blob:null});
+      $("#trCFiles").insertAdjacentHTML("beforeend",`<div class="drow"><span>${esc(name)}</span><span class="note" data-info>等待中…</span><button class="btn s" data-dl="${i}" disabled>下載</button></div>`);
+      const r=$("#trCFiles").lastElementChild,info=r.querySelector("[data-info]");
+      try{const b=await convertOne(it.blob,t=>info.textContent=t);outs[i].blob=b;info.textContent=(b.size/1048576).toFixed(1)+" MB";r.querySelector("button").disabled=false;saveBlob(name,b);}
+      catch(e){info.textContent="失敗";show($("#trCErr"),name+"："+(e&&e.message?e.message:"轉檔失敗"));}}
+    converting=false;refreshRec();}
+  $("#trCFiles").addEventListener("click",e=>{const i=e.target.dataset.dl;if(i!=null&&outs[+i].blob)saveBlob(outs[+i].name,outs[+i].blob);});
+  $("#trCFile").addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";runConvert(f.map(x=>({name:x.name,blob:x})));});
+  $("#trCRec").addEventListener("click",()=>runConvert(recorded.slice()));
+  refreshRec();
+  try{(window.__forestTest=window.__forestTest||{}).tr={convertOne};}catch(e){}
 }
 
 /* ---------------- 生活類工具（同源內嵌頁） ---------------- */
