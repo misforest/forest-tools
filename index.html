@@ -51,7 +51,8 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
     </a>
     <span class="priv">純本機運算・不蒐集資料</span>
   </div>
-  <nav class="menu" aria-label="主選單"><div class="wrap">
+  </header>
+<nav class="menu" aria-label="主選單"><div class="wrap">
     <a href="#" data-r="">工具總覽</a>
     <a href="#date-span" data-r="date-span">日期期間計算</a>
     <a href="#avg-pay" data-r="avg-pay">均俸（薪）試算</a>
@@ -64,7 +65,6 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
     <a href="#interview-timer" data-r="interview-timer">面試計時器</a>
     <a href="#qrcode" data-r="qrcode">QR Code</a>
   </div></nav>
-</header>
 
 <style>
 [hidden]{display:none!important}
@@ -1757,6 +1757,47 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 .foot{background:var(--g9);color:#dfe9e1;font-size:14px;margin-top:20px}
 .foot .wrap{padding-block:26px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
 .foot a{color:#f3d28a}
+</style>
+<style>
+/* ===== RWD 與可讀性（最後載入，覆蓋前面各區的設定） ===== */
+body{font-size:clamp(16px,15.2px + .25vw,17px);line-height:1.75}
+html{scroll-padding-top:64px}
+.menu{position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.menu .wrap{flex-wrap:nowrap;min-height:0;padding-block:0;gap:0}
+.menu .wrap::-webkit-scrollbar{display:none}
+.menu.more .wrap{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.menu a{padding:12px 15px;white-space:nowrap}
+.tool h1{font-size:clamp(26px,2.4vw + 17px,42px)}
+.lead{font-size:clamp(16px,15.4px + .2vw,17px);line-height:1.8}
+.note{font-size:15px;line-height:1.7}
+.box h2{font-size:clamp(18px,.5vw + 16px,21px)}
+.kv{font-size:16px}
+.f>span{font-size:15px}
+.crumb{font-size:14px}
+.tc p{font-size:15.5px;line-height:1.7}
+#toRes{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;box-shadow:0 6px 18px rgba(0,0,0,.22);border-radius:999px;padding:10px 18px;min-height:48px}
+@media(max-width:600px){
+  .wrap{padding-inline:16px}
+  .top .wrap{min-height:58px;padding-block:8px;gap:10px}
+  .brand{gap:10px}.brand svg{width:38px;height:38px}.brand b{font-size:19px}.brand small{font-size:12px}
+  .priv{display:none}
+  .menu a{padding:11px 12px;font-size:15px}
+  .hero .wrap{padding-block:26px 92px}
+  .hero svg.land{height:110px}
+  .hero p{font-size:16px;line-height:1.8}
+  .tools{padding-block:20px 40px}
+  .bar{gap:6px}.bar .search{order:-1;flex-basis:100%;max-width:none;margin-inline-start:0}
+  .chip{padding:6px 13px;min-height:38px}
+  .tc{padding:16px}.tc h3{font-size:18px}
+  .tool{padding-block:18px 40px}
+  .lead{margin:8px 0 16px}
+  .box{padding:16px;border-radius:10px}
+  .two{gap:16px}
+  .tabs button{padding:10px 14px}
+  .big{font-size:clamp(30px,9vw,40px)}
+  .foot .wrap{padding-block:20px}
+}
+@media(min-width:1500px){.wrap{max-width:1320px}}
 </style>
 <footer class="foot"><div class="wrap">
   <div>每支工具僅供試算參考，個案最終以主管機關核認為準。<br>計算規則參考自「好好用工具箱」（<a href="https://gongwu-calc.netlify.app/">gongwu-calc.netlify.app</a>），本頁為林保署視覺風格的改版。</div>
@@ -5430,6 +5471,24 @@ let _ddP=null;
 function loadDD(){if(_ddP)return _ddP;const files=["core","editor","gen","board","forms","canvas","app"];
   _ddP=files.reduce((p,f)=>p.then(()=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=new URL("dd/"+f+".js",location.href).href;sc.onload=ok;sc.onerror=()=>no(new Error(f));document.body.appendChild(sc);})),Promise.resolve())
     .then(()=>{const l=$("#ddLoad");if(l)l.remove();}).catch(e=>{_ddP=null;const l=$("#ddLoad");if(l){l.textContent="圖表工具載入失敗（"+e.message+".js），請重新整理再試。";l.className="err";}});return _ddP;}
+
+/* ---------------- RWD：選單提示與手機「看結果」按鈕 ---------------- */
+{
+  const menu=document.querySelector(".menu"),mw=menu.querySelector(".wrap");
+  const more=()=>menu.classList.toggle("more",mw.scrollLeft+mw.clientWidth<mw.scrollWidth-4);
+  mw.addEventListener("scroll",more,{passive:true});addEventListener("resize",more);
+  const showActive=()=>{const a=mw.querySelector("[aria-current=page]");if(!a)mw.scrollLeft=0;if(a){const l=a.offsetLeft-mw.offsetLeft,r=l+a.offsetWidth;if(l<mw.scrollLeft||r>mw.scrollLeft+mw.clientWidth)mw.scrollLeft=Math.max(0,l-24);}more();};
+  const btn=document.createElement("button");btn.id="toRes";btn.className="btn p";btn.type="button";btn.textContent="看結果 ↓";btn.hidden=true;document.body.appendChild(btn);
+  let io=null,target=null;
+  function watch(){if(io){io.disconnect();io=null;}btn.hidden=true;target=null;
+    if(matchMedia("(min-width:861px)").matches)return;const v=document.querySelector(".view:not([hidden])");if(!v)return;
+    target=[...v.querySelectorAll(".res")].find(e=>e.offsetParent!==null);if(!target)return;
+    io=new IntersectionObserver(([e])=>{btn.hidden=e.isIntersecting||e.boundingClientRect.top<0;},{threshold:.05});io.observe(target);}
+  btn.addEventListener("click",()=>{if(target)target.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});});
+  addEventListener("hashchange",()=>setTimeout(()=>{showActive();watch();},60));addEventListener("resize",()=>watch());
+  document.addEventListener("click",e=>{if(e.target.closest(".tabs button"))setTimeout(watch,60);});
+  setTimeout(()=>{showActive();watch();},120);
+}
 
 route();
 }
