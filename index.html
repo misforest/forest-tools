@@ -1963,7 +1963,7 @@ let cat="全部",q="";
 $("#cats").innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("")+`<input class="search" id="q" type="search" placeholder="搜尋工具名稱或說明" aria-label="搜尋工具">`;
 function cards(){
   const list=TOOLS.filter(t=>(cat==="全部"||t[2].includes(cat))&&(!q||(t[0]+t[3]+t[4].join("")).includes(q)));
-  $("#cards").innerHTML=list.map(t=>`<a class="tc${t[5]?" here":""}" href="${t[1]}"><h3>${t[0]}<span>${t[5]?"本站試算 →":"前往原站 ↗"}</span></h3><p>${t[3]}</p><div class="tags">${t[4].map(x=>`<i>${x}</i>`).join("")}</div></a>`).join("");
+  $("#cards").innerHTML=list.map(t=>`<a class="tc${t[5]?" here":""}" href="${t[1]}"><h3>${t[0]}<span>${t[5]?"→":"前往原站 ↗"}</span></h3><p>${t[3]}</p><div class="tags">${t[4].map(x=>`<i>${x}</i>`).join("")}</div></a>`).join("");
   $("#noCard").hidden=list.length>0;
 }
 $("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;$$("#cats .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));cards();});
