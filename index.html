@@ -4189,7 +4189,7 @@ const MP4AAC=(()=>{
   const headcount=s=>{const m=String(s||"").match(/等\s*(\d+)\s*人/);return m?+m[1]:0;};
   function kwMatch(expr,hay){const g=String(expr).split(/[,，]/).map(x=>x.split(/[&＆]/).map(s=>s.trim()).filter(Boolean)).filter(x=>x.length);return !g.length||g.some(x=>x.every(t=>hay.indexOf(t)>=0));}
   const billKey=b=>b["議案編號"]||(b["屆"]+"/"+b["會期"]+"/"+(b["字號"]||b["議案名稱"]||""));
-  const itemCmp=(a,b)=>(a.term-b.term)||(a.session-b.session)||String(a.zi).localeCompare(String(b.zi));
+  const tn=x=>x==null||x===""||isNaN(+x)?999:+x,itemCmp=(a,b)=>(tn(a.term)-tn(b.term))||(tn(a.session)-tn(b.session))||String(a.zi).localeCompare(String(b.zi));
   function mapBill(b){const props=(b["提案人"]||[]).join("、"),org=b["提案單位/提案委員"]||"";let w="",p="";
     (b["相關附件"]||[]).forEach(a=>{const u=ppgUrl(a["網址"]),nm=a["名稱"]||"";if(u&&!w&&(/\.docx?(\?|$)/i.test(u)||nm.indexOf("DOC")>=0))w=u;if(u&&!p&&(/\.pdf(\?|$)/i.test(u)||nm.indexOf("PDF")>=0))p=u;});
     return{id:b["議案編號"]||"",term:b["屆"],session:b["會期"],name:b["議案名稱"]||"",proposer:props||org,propAll:props+" "+org,lawNames:(b["法律編號:str"]||[]).join(" "),
@@ -4248,7 +4248,7 @@ const MP4AAC=(()=>{
   async function runHistory(law){status("#lbHStatus",`撈取「${law.nm}」歷來提案中…`);let bills=await fetchAllByLawNo(law.no);if(!bills)bills=await scanTermsForLawNo(law.no);
     const seen=new Set();items=[];bills.forEach(b=>{const k=billKey(b);if(seen.has(k))return;seen.add(k);items.push(mapBill(b));});items.sort(itemCmp);status("#lbHStatus","");
     if(!items.length){err("#lbHErr",`找不到「${law.nm}」的提案。`);B("#lbRes").hidden=true;return;}
-    sumPrefix=`「${law.nm}」沿革（第 ${items[0].term}－${items[items.length-1].term} 屆）：`;render();}
+    const tv=items.map(i=>tn(i.term)).filter(x=>x<999);sumPrefix=`「${law.nm}」沿革（`+(tv.length?`第 ${Math.min(...tv)}－${Math.max(...tv)} 屆`:"屆別不明")+(tv.length<items.length?`，另 ${items.length-tv.length} 筆屆別不明`:"")+"）：";render();}
   B("#lbHGo").addEventListener("click",async()=>{if(searching)return;err("#lbHErr","");B("#lbCands").innerHTML="";const name=B("#lbHName").value.trim();if(!name){err("#lbHErr","請輸入法律名稱。");return;}
     searching=true;B("#lbHGo").disabled=true;
     try{const c=await discoverLaw(name);status("#lbHStatus","");
@@ -4266,7 +4266,7 @@ const MP4AAC=(()=>{
   function renderRows(){const v=curView();
     B("#lbSum").textContent=items.length?sumPrefix+(v.length===items.length?`找到 ${items.length} 筆提案`:`顯示 ${v.length}／共 ${items.length} 筆提案（已套用篩選）`):"查無符合的提案，換個關鍵字或放寬範圍試試";
     B("#lbRows").innerHTML=v.map(i=>{const it=items[i],links=(it.wordUrl?`<a href="${esc(it.wordUrl)}" target="_blank" rel="noopener">Word</a>`:"")+(it.pdfUrl?` <a href="${esc(it.pdfUrl)}" target="_blank" rel="noopener">PDF</a>`:"");
-      return`<tr><td><input type="checkbox" class="lbChk" data-i="${i}"${it.wordUrl?" checked":""} aria-label="勾選"></td><td>${it.term}-${it.session}</td><td>${esc(it.name)}</td><td>${esc(it.proposer)}</td><td>${esc(it.st)}</td><td>${esc(it.cmt||"—")}</td><td style="white-space:nowrap">${links||"—"}</td></tr>`;}).join("");count();}
+      return`<tr><td><input type="checkbox" class="lbChk" data-i="${i}"${it.wordUrl?" checked":""} aria-label="勾選"></td><td>${it.term==null?"—":esc(it.term+"-"+it.session)}</td><td>${esc(it.name)}</td><td>${esc(it.proposer)}</td><td>${esc(it.st)}</td><td>${esc(it.cmt||"—")}</td><td style="white-space:nowrap">${links||"—"}</td></tr>`;}).join("");count();}
   function render(){B("#lbCtl").hidden=!items.length;status("#lbDlStatus","");const c=new Map();items.forEach(it=>c.set(it.st,(c.get(it.st)||0)+1));
     B("#lbFSt").innerHTML='<option value="">全部狀態</option>'+[...c.entries()].sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<option value="${esc(s)}">${esc(s||"（無）")}（${n}）</option>`).join("");
     B("#lbFCm").disabled=true;B("#lbFCm").innerHTML='<option value="">全部（未載入）</option>';B("#lbLoadCm").disabled=false;renderRows();B("#lbRes").hidden=false;B("#lbRes").scrollIntoView({block:"start"});}
