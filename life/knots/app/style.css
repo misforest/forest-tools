@@ -1,0 +1,100 @@
+/* 好好用工具箱的設計語彙（取自 gongwu-satellite-site 的 design-tokens.css）。
+   CSP 鎖 'self'，所以樣式放外部檔而不是 <style>。字型只寫字族名，不載 webfont；不做深色模式。 */
+:root{
+  --ink:#1d2a24; --ink-soft:#4d5f55; --ink-faint:#85948b;
+  --paper:#f4f6f1; --surface:#ffffff; --surface-2:#f6f9f6;
+  --line:#d6dfd8; --line-soft:#e6ece7;
+  --seal:#1f6b43; --seal-deep:#174d31; --seal-wash:#e3efe7;
+  --ok:#2c6e49; --ok-wash:#eef3ec; --ok-line:#cdddc6;
+  --serif:"Noto Serif TC",serif;
+  --sans:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --r:10px; --pad:18px;
+  /* 繩圖配色 */
+  --rope-edge:#2e2823; --rope:#e3a43c; --rope2:#5b95cc; --wood:#caa06a; --wood-edge:#6b4c2a; --metal:#aab3b8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65}
+[hidden]{display:none !important}
+:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+
+.topbar{background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar .row{max-width:760px;margin:0 auto;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.topbar a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.topbar .seal-dot{width:14px;height:14px;border-radius:3px;background:var(--seal)}
+.topbar .mark{font-family:var(--serif);font-weight:700;letter-spacing:.08em}
+.topbar .en{font-size:12px;color:var(--ink-faint);letter-spacing:.12em}
+.topbar .back{color:var(--seal);font-size:15px}
+.topbar .back:hover{color:var(--seal-deep)}
+
+.wrap{max-width:760px;margin:0 auto;padding:8px var(--pad) 48px}
+h1,h2{font-family:var(--serif);line-height:1.3}
+h1{font-size:clamp(26px,6.4vw,33px);margin:18px 0 6px}
+h2{font-size:clamp(24px,5.6vw,30px);margin:16px 0 0}
+h3{font-size:17px;margin:0 0 6px}
+.hint{font-size:13px;color:var(--ink-soft);margin:6px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad);margin:14px 0}
+
+/* 按鈕與輸入 */
+button{font:inherit;cursor:pointer;min-height:44px;min-width:44px;border-radius:8px;padding:8px 14px}
+.primary{background:var(--seal);color:#fff;border:1px solid var(--seal);letter-spacing:.06em}
+.primary:hover{background:var(--seal-deep)}
+.secondary{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.secondary:hover{border-color:var(--seal);color:var(--seal)}
+[aria-disabled="true"]{opacity:.45;cursor:default}
+[aria-disabled="true"]:hover{border-color:var(--line);color:var(--ink)}
+input,select{font:inherit;font-size:16px;min-height:46px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink)}
+input:focus,select:focus{border-color:var(--seal);box-shadow:0 0 0 3px var(--seal-wash);outline:none}
+label,legend{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.filters label:first-child{margin-top:0}
+fieldset{border:0;margin:0;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--seal);border-color:var(--seal);color:#fff}
+.chip[aria-pressed="true"]::before{content:"✓ "}
+#clear{margin-top:14px}
+.empty{background:var(--seal-wash);color:var(--seal-deep);border-radius:var(--r);padding:14px var(--pad)}
+
+/* 卡片格 */
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.kcard{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 12px;color:var(--ink);text-decoration:none;height:100%}
+.kcard:hover{border-color:var(--seal)}
+.kcard svg{width:100%;height:auto;background:var(--surface-2);border-radius:6px;margin-bottom:8px}
+.kcard .nm{font-family:var(--serif);font-weight:700;font-size:19px}
+.kcard .en,.detail-en{font-size:13px;color:var(--ink-faint)}
+.kcard .meta{font-size:13px;color:var(--ink-soft)}
+
+/* 詳細頁 */
+#back{margin-top:14px}
+#d-name:focus{outline:none} /* 換頁時把焦點移到標題給螢幕報讀器用，不需要外框 */
+#d-en{color:var(--ink-faint);margin:0}
+.safety{background:var(--seal-wash);border-left:4px solid var(--seal);color:var(--seal-deep);border-radius:6px;padding:10px 14px;font-weight:600}
+.safety::before{content:"⚠ 注意：";}
+.fig{margin:14px 0 10px;padding:10px}
+.fig svg{display:block;width:100%;height:auto;background:var(--surface-2);border-radius:6px}
+.fig figcaption{padding:8px 6px 0}
+.stepno{font-size:13px;color:var(--seal);font-weight:700;margin:0;letter-spacing:.06em}
+.caption{margin:2px 0 0;font-size:17px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:560px){.controls{grid-template-columns:repeat(4,1fr)}}
+.steps{margin:0;padding:0;list-style:none;counter-reset:step}
+.steplink{display:grid;grid-template-columns:1.8em 1fr;background:none;border:0;padding:6px 4px;text-align:left;color:var(--ink);width:100%;border-radius:6px}
+.steplink::before{counter-increment:step;content:counter(step) ".";font-weight:700;color:var(--ink-soft)}
+.steplink:hover{background:var(--surface-2)}
+.steplink[aria-current="step"]{background:var(--seal-wash);color:var(--seal-deep);font-weight:600}
+.tags{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.tags li{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:999px;padding:2px 12px;font-size:14px}
+.related{margin:0;padding-left:1.2em}
+.related a{color:var(--seal);display:inline-block;min-height:44px;line-height:44px}
+
+/* SVG 繩子：外框（深色寬線）＋本體（繩色窄線），圓頭 */
+svg .o,svg .b{fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .o{stroke:var(--rope-edge);stroke-width:14}
+svg .b{stroke-width:9}
+svg .rope .b{stroke:var(--rope)}
+svg .rope2 .b{stroke:var(--rope2)}
+svg .ring .b{stroke:var(--metal)}
+svg .b.patch{stroke-linecap:butt}
+/* 木樁半透明，讓繞到後面的繩子隱約看得到 */
+svg .pole{fill:var(--wood);fill-opacity:.8;stroke:var(--wood-edge);stroke-width:2.5}
+svg .lbl{font-family:var(--sans);font-size:14px;font-weight:700;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--surface-2);stroke-width:4px;stroke-linejoin:round}

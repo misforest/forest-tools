@@ -1,0 +1,35 @@
+# 公務好好用工具箱（林保署版）
+
+以農業部林業及自然保育署視覺風格重新製作的公務工具箱，參考 [gongwu-calc.netlify.app](https://gongwu-calc.netlify.app) 的工具內容。所有運算都在使用者的瀏覽器內完成，不上傳、不蒐集資料。
+
+網站：https://misforest.github.io/forest-tools/
+
+## 工具
+
+- **給與・人事**：日期期間計算、均俸（薪）試算、年終工作獎金、退休金試算（含兩時點比較）、休假・國旅卡（含教師兼行政、實務訓練期間）、健保・勞保、AF 比對
+- **立法・法制**：條文對照表產生器（含制定案）、彙整各次提案及附表修正、研析意見歷次對照表、草案意見表產生器
+- **轉檔・PDF**：PDF 切檔壓縮、決定書切案工具
+- **圖表**：圖表工具（10 種填表產生器＋153 張範本）、QR Code
+- **其他**：彩球抽籤（個資遮罩）、面試計時器、擇日小工具、童軍繩結圖鑑、文王卦占卜、居家修繕教練
+
+## 檔案結構
+
+| 路徑 | 內容 |
+|---|---|
+| `index.html` | 工具箱主頁與大部分工具（單一檔案） |
+| `cmaps.json` | PDF 中日韓字碼對照表（pdf.js CMap，用到才載入） |
+| `dd/`、`data/diagrams.json` | 圖表工具程式與範本 |
+| `life/` | 擇日、文王卦、繩結、居家修繕（含 three.js 與 3D 模型） |
+
+純靜態網站，不需建置；用任何靜態主機（或 GitHub Pages）開啟 `index.html` 即可。
+
+## 第三方元件與來源
+
+- 圖表範本：[cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)（MIT License・Cathryn Lavery）
+- 圖表工具、擇日、文王卦、童軍繩結、居家修繕：程式取自 gongwu-calc 系列網站（diagram-design.pages.dev、lookagoodday.pages.dev、wen-wang-gua.pages.dev、scout-rope.pages.dev、easyfix-8tn.pages.dev），調整配色與嵌入方式
+- [three.js](https://threejs.org/)（MIT）、[rough.js](https://roughjs.com/)（MIT）
+- CDN 載入：[pdf.js](https://mozilla.github.io/pdf.js/)（Apache-2.0，CMap 檔亦取自 pdf.js 發行版）、[pdf-lib](https://pdf-lib.js.org/)（MIT）、[JSZip](https://stuk.github.io/jszip/)（MIT/GPLv3）、[SheetJS](https://sheetjs.com/)（Apache-2.0）、[jsPDF](https://github.com/parallax/jsPDF)（MIT）、[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT）
+
+## 免責
+
+各工具計算結果僅供參考，實際以主管機關核定為準。

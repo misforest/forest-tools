@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>童軍繩結圖鑑</title>
+<meta name="description" content="童軍繩結圖鑑：依用途或名稱查繩結，看逐步分解圖與動畫。純靜態、可離線。">
+<meta name="theme-color" content="#f3f1e9">
+
+
+<link rel="stylesheet" href="app/style.css">
+<style>.topbar{display:none!important}html,body{background:transparent!important}.errbox,.why .minus,.tests .fail b{color:#b3261e!important}.safety{background:#fbeceb!important;border-left-color:#b3261e!important;color:#8c1d18!important}</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="row">
+    <a class="brand" href="#" data-top="1">
+      <span class="seal-dot"></span>
+      <span class="mark">好好用工具箱</span>
+      <span class="en">gongwu</span>
+    </a>
+    <a class="back" href="#" data-top="1">← 回工具箱</a>
+  </div>
+</div>
+<div class="wrap">
+
+<main id="list-view">
+  <h1>童軍繩結圖鑑</h1>
+  <p class="hint">依名稱或用途找繩結，點進去看逐步分解圖與動畫。名稱採臺灣童軍慣用說法，其他叫法列在別名。</p>
+  <div class="card filters" role="search">
+    <label for="q">搜尋</label>
+    <input id="q" type="search" autocomplete="off" enterkeyhint="search"
+      placeholder="名稱、英文、別名、用途，例如：稱人結、bowline">
+    <label for="type">類型</label>
+    <select id="type"><option value="">全部類型</option></select>
+    <fieldset>
+      <legend>用途（可多選，需同時符合）</legend>
+      <div id="tags" class="chips"></div>
+    </fieldset>
+    <button id="clear" type="button" class="secondary" hidden>清除條件</button>
+  </div>
+  <p id="count" class="hint" aria-live="polite"></p>
+  <p id="empty" class="empty" hidden>找不到符合的繩結。換個關鍵字，或按「清除條件」重來。</p>
+  <ul id="grid" class="grid"></ul>
+</main>
+
+<main id="detail-view" hidden>
+  <button id="back" type="button" class="secondary">← 繩結列表</button>
+  <h2 id="d-name" tabindex="-1"></h2>
+  <p class="en" id="d-en" lang="en"></p>
+  <p class="hint" id="d-alias"></p>
+  <p class="safety" id="d-safety" hidden>涉及人身安全，請在受過訓練者指導下練習，並實際確認結型後再承重。</p>
+  <figure class="card fig">
+    <svg id="d-svg" viewBox="0 0 400 300" role="img"></svg>
+    <figcaption>
+      <p class="stepno" id="d-stepno"></p>
+      <p class="caption" id="d-caption" aria-live="polite"></p>
+    </figcaption>
+  </figure>
+  <div class="controls">
+    <button id="prev" type="button" class="secondary">← 上一步</button>
+    <button id="next" type="button" class="secondary">下一步 →</button>
+    <button id="play" type="button" class="primary">播放全部</button>
+    <button id="replay" type="button" class="secondary">重播此步</button>
+  </div>
+  <p class="hint">鍵盤可用 ← → 換步驟。</p>
+  <section class="card">
+    <h3>所有步驟</h3>
+    <ol id="d-steps" class="steps"></ol>
+  </section>
+  <section class="card">
+    <h3>用途</h3>
+    <p id="d-use"></p>
+    <p id="d-meta" class="hint"></p>
+    <ul id="d-tags" class="tags" aria-label="用途標籤"></ul>
+  </section>
+  <section class="card">
+    <h3>常見錯誤</h3>
+    <p id="d-mistakes"></p>
+  </section>
+  <section class="card" id="d-related-box">
+    <h3>相關繩結</h3>
+    <ul id="d-related" class="related"></ul>
+  </section>
+</main>
+
+</div>
+<script src="app/core.js"></script>
+<script src="app/knots.js"></script>
+<script src="app/view.js"></script>
+</body>
+</html>
