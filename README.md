@@ -10,6 +10,7 @@
 - **立法・法制**：條文對照表產生器（含制定案）、彙整各次提案及附表修正、研析意見歷次對照表、草案意見表產生器
 - **轉檔・PDF**：PDF 切檔壓縮、決定書切案工具
 - **圖表**：圖表工具（10 種填表產生器＋153 張範本）、QR Code
+- **立法・公報**：公報發言節錄器（依期間搜尋需在 GitHub Pages 版使用，資料來自 ly.govapi.tw；單份公報 .doc／.docx 兩版皆可）
 - **會議**：直播分頁錄音機（錄音需在 GitHub Pages 版以電腦版 Chrome／Edge 開啟；含 .webm 轉 .mp4）
 - **其他**：彩球抽籤（個資遮罩）、面試計時器、擇日小工具、童軍繩結圖鑑、文王卦占卜、居家修繕教練
 
@@ -27,7 +28,7 @@
 ## 第三方元件與來源
 
 - 圖表範本：[cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)（MIT License・Cathryn Lavery）
-- 圖表工具、擇日、文王卦、童軍繩結、居家修繕：程式取自 gongwu-calc 系列網站（diagram-design.pages.dev、lookagoodday.pages.dev、wen-wang-gua.pages.dev、scout-rope.pages.dev、easyfix-8tn.pages.dev），調整配色與嵌入方式
+- 圖表工具、擇日、文王卦、童軍繩結、居家修繕、公報發言節錄器：程式取自 gongwu-calc 系列網站（diagram-design.pages.dev、lookagoodday.pages.dev、wen-wang-gua.pages.dev、scout-rope.pages.dev、easyfix-8tn.pages.dev），調整配色與嵌入方式
 - [three.js](https://threejs.org/)（MIT）、[rough.js](https://roughjs.com/)（MIT）
 - CDN 載入：[pdf.js](https://mozilla.github.io/pdf.js/)（Apache-2.0，CMap 檔亦取自 pdf.js 發行版）、[pdf-lib](https://pdf-lib.js.org/)（MIT）、[JSZip](https://stuk.github.io/jszip/)（MIT/GPLv3）、[SheetJS](https://sheetjs.com/)（Apache-2.0）、[jsPDF](https://github.com/parallax/jsPDF)（MIT）、[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT）
 

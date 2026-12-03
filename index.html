@@ -1016,6 +1016,34 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
     <p class="note" style="margin-top:10px">切分邊界＝決定書抬頭頁；姓名取自「復審人／再申訴人／申訴人／申請人」欄，去識別化字元照抄。<b>下載前請核對姓名清單</b>；同名自動加 _2 流水號。下載檔（含單案）均為密碼加密 ZIP（zip 傳統加密），Windows 檔案總管、7-Zip 解壓時輸入密碼即可；中文檔名帶 UTF-8 標記。密碼不保存、不外傳。</p>
   </div>
 </div></section>
+<!-- ============ 公報發言節錄器 ============ -->
+<section class="view tool" id="v-ly-gazette-excerpt" hidden><div class="wrap">
+  <div class="crumb"><a href="#">工具總覽</a> ／ 立法・公報</div>
+  <h1>公報發言節錄器</h1>
+  <p class="lead">指定日期區間，列出各場公報的列席與發言者，點名切出指定人員的發言及委員提問，或用關鍵字搜尋；也可上傳單份公報 Word 檔（.doc／.docx）節錄委員質詢。輸出 Word、Markdown、文字檔或 CSV，解析全在你的瀏覽器完成。</p>
+  <div id="gzRoot"></div>
+  <style>
+#gzRoot .card{background:#fff;border:1px solid var(--line,#d6dfd8);border-radius:14px;padding:22px}
+#gzRoot .res-card{background:var(--g1,#eef5f0);border:1px solid var(--line,#d6dfd8);border-radius:12px;padding:16px;margin-top:12px}
+#gzRoot .modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#gzRoot .mode{border:1px solid var(--line,#cfdcd3);background:#fff;border-radius:999px;padding:8px 16px;min-height:40px;font:inherit;cursor:pointer;color:var(--ink,#1d2a24)}
+#gzRoot .mode.on{background:var(--g7,#1f6b43);border-color:var(--g7,#1f6b43);color:#fff}
+#gzRoot .meta{color:var(--muted,#4d5f55);font-size:14px;line-height:1.65}
+#gzRoot .field{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+#gzRoot .field label{font-weight:600;font-size:14px}
+#gzRoot input[type=text],#gzRoot input[type=date],#gzRoot select{border:1px solid var(--line,#cfdcd3);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;max-width:520px}
+#gzRoot .go{background:var(--g7,#1f6b43);color:#fff;border:0;border-radius:10px;padding:11px 22px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;margin-top:6px}
+#gzRoot .go:disabled,#gzRoot .addbtn:disabled{opacity:.55;cursor:default}
+#gzRoot .addbtn{background:#fff;color:var(--g9,#174d31);border:1px solid var(--g5,#3e8a5f);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+#gzRoot .gsbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#gzRoot .chk{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:8px;background:#fff;border:1px solid var(--line,#dde5df);font-size:15px}
+#gzRoot .chk input{width:18px;height:18px;accent-color:var(--g7,#1f6b43)}
+#gzRoot .errbox{display:none;white-space:pre-line;color:#8c1d18;background:#fbeceb;border:1px solid #efc4c0;border-radius:10px;padding:10px 14px;margin:10px 0}
+#gzRoot .errbox.show{display:block}
+#gzRoot .result{display:none}#gzRoot .result.show{display:block}
+#gzRoot .result b{color:var(--g9,#174d31);background:#fff3cd}
+  </style>
+</div></section>
 <!-- ============ 直播分頁錄音機 ============ -->
 <section class="view tool" id="v-tab-recorder" hidden><div class="wrap">
   <div class="crumb"><a href="#">工具總覽</a> ／ 會議・錄音</div>
@@ -1818,7 +1846,7 @@ function batch(text,incl,way){
 }
 
 /* ---------------- 路由與分頁 ---------------- */
-const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","tab-recorder","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
+const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","ly-gazette-excerpt","tab-recorder","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
 function route(){
   const h=location.hash.replace(/^#\/?/,"");const r=ROUTES.includes(h)?h:(/^diagram(-|$)/.test(h)?"diagram":"");if(r==="diagram")loadDD();const lf=$("#v-"+r+" .lifeframe");if(lf)lifeOpen(lf);
   $$(".view").forEach(v=>v.hidden=v.id!=="v-"+(r||"home"));
@@ -1840,7 +1868,7 @@ const TOOLS=[
 ["條文對照表產生器","#compare-table",["立法/法制"],"匯入各提案三欄對照表 .docx，自動辨識提案人與會期、依條號對齊整案（含章節名、自動編號款次），產出 A3 差異對照表；另有單條手動與制定案（依內容配對）。",["立法","對照表"],1],
 ["彙整各次提案及附表修正","#proposal-merge",["立法/法制"],"匯入多份 .docx 對照表，條文與附表一併跨提案對齊併欄、逐格比對，可加說明欄與審查意見欄，產出 A3 橫式對照表。",["立法","對照表"],1],
 ["直播分頁錄音機","#tab-recorder",["會議"],"錄下直播分頁的聲音（立法院 IVOD、會議直播），每 30 分鐘自動切檔，可再轉 MP4。錄音請用 GitHub Pages 版開啟。",["會議","錄音"],1],
-["公報發言節錄器",O+"#/ly-gazette-excerpt",["立法/法制"],"指定日期區間，列出各場公報列席與發言者，切出指定人員發言及委員提問，或以關鍵字搜尋；輸出 Word／Markdown／CSV。",["立法","公報"]],
+["公報發言節錄器","#ly-gazette-excerpt",["立法/法制"],"指定日期區間列出各場公報的列席與發言者，切出指定人員發言及委員提問，或以關鍵字搜尋；也可上傳單份公報 .doc／.docx 節錄。期間搜尋請用 GitHub Pages 版開啟。",["立法","公報"],1],
 ["研析意見歷次對照表","#opinion-history",["立法/法制"],"把同一草案歷次版本的條文異動與研析意見並排成 A3 表（.docx）；可載入既有歷次表再加新版本。",["法制"],1],
 ["草案意見表產生器","#draft-opinion",["立法/法制"],"把修正草案對照表加上空白「本總處意見」欄，產出 A4 意見表，格式設好供填寫。",["法制"],1],
 ["決定書切案工具","#decision-split",["保障"],"保訓會決定書 PDF（含有密碼的檔）整批依案切分，以當事人姓名命名並加密打包下載。",["保障","切案"],1],
@@ -4079,7 +4107,1040 @@ const MP4AAC=(()=>{
     out.set(ftyp,0);out.set(mv,ftyp.length);let p=ftyp.length+mv.length;out.set(u32(total+8),p);out.set(str("mdat"),p+4);p+=8;
     for(const f of frames){out.set(f,p);p+=f.length;}return out;}
   return{mux};
-})();
+})();/* ---------------- 公報發言節錄器（改寫自 gongwu-calc；只用 ly.govapi.tw，不做官方備援） ---------------- */
+{
+const xesc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+function zipStore(files,u8name){
+  const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255];
+  const fl=u8name?0x0800:0; // bit11＝檔名 UTF-8 標記（中文檔名 zip 用；docx 走預設 0 不變）
+  for(const f of files){
+    const nb=enc.encode(f.name),data=f.data instanceof Uint8Array?f.data:enc.encode(f.data),crc=_crc32(data),sz=data.length;
+    const local=Uint8Array.from([0x50,0x4b,3,4,...u16(20),...u16(fl),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(sz),...u32(sz),...u16(nb.length),...u16(0)]);
+    parts.push(local,nb,data);
+    central.push(Uint8Array.from([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(fl),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(sz),...u32(sz),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset)]),nb);
+    offset+=local.length+nb.length+sz;
+  }
+  let cenSize=0;for(const c of central)cenSize+=c.length;
+  const end=Uint8Array.from([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cenSize),...u32(offset),...u16(0)]);
+  const all=[...parts,...central,end];let total=0;for(const c of all)total+=c.length;
+  const out=new Uint8Array(total);let p=0;for(const c of all){out.set(c,p);p+=c.length;}return out;
+}
+function _crc32(b){let c=~0;for(let i=0;i<b.length;i++){c^=b[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1));}return ~c>>>0;}
+async function _inflateRaw(u8){const ds=new DecompressionStream("deflate-raw");const w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer());}
+async function readDocxText(buf){
+  const bytes=new Uint8Array(buf),dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let eo=-1;for(let i=bytes.length-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eo=i;break;}}
+  if(eo<0)throw new Error("非 zip／檔案損毀");
+  const cnt=dv.getUint16(eo+10,true);let p=dv.getUint32(eo+16,true),tgt=null;
+  for(let n=0;n<cnt&&!tgt;n++){
+    const method=dv.getUint16(p+10,true),comp=dv.getUint32(p+20,true),nLen=dv.getUint16(p+28,true),xLen=dv.getUint16(p+30,true),cLen=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(bytes.subarray(p+46,p+46+nLen));
+    if(name==="word/document.xml")tgt={method,comp,lho};
+    p+=46+nLen+xLen+cLen;
+  }
+  if(!tgt)throw new Error("找不到 word/document.xml");
+  const ln=dv.getUint16(tgt.lho+26,true),lx=dv.getUint16(tgt.lho+28,true),start=tgt.lho+30+ln+lx;
+  const comp=bytes.subarray(start,start+tgt.comp),raw=tgt.method===0?comp:await _inflateRaw(comp);
+  const xml=new TextDecoder().decode(raw);
+  let t=xml.replace(/<w:tab\/>/g,"\t").replace(/<\/w:p>/g,"\n").replace(/<w:br\/>/g,"\n").replace(/<[^>]+>/g,"");
+  return t.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&").replace(/\n{3,}/g,"\n\n").trim();
+}
+function _numFmt(n,fmt){
+  const D="零一二三四五六七八九";
+  const cn=(n,small)=>{ // 中文計數：small＝十一而非一十一
+    if(n<=0)return String(n);
+    if(n>=10000)return String(n);
+    const u=["","十","百","千"],ds=String(n).split("").map(Number).reverse();let out="",zero=false;
+    for(let i=ds.length-1;i>=0;i--){
+      if(ds[i]===0){zero=true;continue;}
+      if(zero&&out)out+="零";zero=false;
+      out+=(i===1&&ds[i]===1&&n<20&&small?"":D[ds[i]])+u[i];
+    }
+    return out;
+  };
+  const alpha=(n,A)=>{let s="";while(n>0){n--;s=String.fromCharCode(A+n%26)+s;n=Math.floor(n/26);}return s;};
+  const roman=n=>{if(n<=0||n>=4000)return String(n);const v=[1000,900,500,400,100,90,50,40,10,9,5,4,1],r=["M","CM","D","CD","C","XC","L","XL","X","IX","V","IV","I"];let s="";v.forEach((x,i)=>{while(n>=x){s+=r[i];n-=x;}});return s;};
+  switch(fmt){
+    case "taiwaneseCountingThousand":case "taiwaneseCounting":case "chineseCountingThousand":case "chineseCounting":return cn(n,true);
+    case "ideographLegalTraditional":return cn(n,false).replace(/[零一二三四五六七八九十百千]/g,c=>"零壹貳參肆伍陸柒捌玖拾佰仟"["零一二三四五六七八九十百千".indexOf(c)]);
+    case "ideographDigital":case "taiwaneseDigital":return String(n).split("").map(c=>"〇一二三四五六七八九"[+c]).join("");
+    case "ideographTraditional":return "甲乙丙丁戊己庚辛壬癸"[(n-1)%10]||String(n);
+    case "ideographZodiac":return "子丑寅卯辰巳午未申酉戌亥"[(n-1)%12]||String(n);
+    case "decimalFullWidth":case "decimalFullWidth2":return String(n).replace(/\d/g,c=>String.fromCharCode(0xFF10+ +c));
+    case "decimalEnclosedCircle":case "decimalEnclosedCircleChinese":return n>=1&&n<=20?String.fromCharCode(0x2460+n-1):String(n);
+    case "decimalEnclosedParen":return n>=1&&n<=20?String.fromCharCode(0x2474+n-1):"("+n+")";
+    case "decimalZero":return n<10?"0"+n:String(n);
+    case "upperLetter":return alpha(n,65);
+    case "lowerLetter":return alpha(n,97);
+    case "upperRoman":return roman(n);
+    case "lowerRoman":return roman(n).toLowerCase();
+    case "none":return "";
+    default:return String(n);
+  }
+}
+function _sprmAt(gp,code){ // 最後一個指定 sprm 的運算元位置，沒有回 -1（尺寸規則同 readDocTables 的 hasSprm）
+  if(!gp)return -1;
+  let i=0,at=-1;
+  while(i+2<=gp.length){
+    const sprm=gp[i]|(gp[i+1]<<8);i+=2;
+    const spra=sprm>>13;let sz;
+    if(spra===0||spra===1)sz=1;else if(spra===2||spra===4||spra===5)sz=2;
+    else if(spra===3)sz=4;else if(spra===7)sz=3;else sz=1+gp[i];
+    if(sprm===code&&i+sz<=gp.length)at=i;
+    i+=sz;
+  }
+  return at;
+}
+function _docNumbering(tbl,tdv,pair,nPairs){
+  if(nPairs<75)return null;
+  const L=pair(73),F=pair(74); // FibRgFcLcb97：fcPlfLst／fcPlfLfo
+  if(!L.lcb||!F.lcb||L.fc+L.lcb>tbl.length||F.fc+F.lcb>tbl.length)return null;
+  const need=n=>{if(n>tbl.length)throw new Error("清單表超出 Table 串流");};
+  const readLvl=p=>{ // LVL＝LVLF(28)＋grpprlPapx＋grpprlChpx＋xst(cch＋UTF-16)
+    need(p+30);
+    const fl=tbl[p+5],nums=[];for(let k=0;k<9;k++){const v=tbl[p+6+k];if(!v)break;nums.push(v);}
+    const lv={start:tdv.getInt32(p,true),nfc:tbl[p+4],legal:!!(fl&4),noRestart:!!(fl&8),restartLim:tbl[p+26],nums};
+    let q=p+28+tbl[p+25]+tbl[p+24];need(q+2);
+    const cch=tdv.getUint16(q,true);q+=2;need(q+cch*2);
+    lv.xst=[];for(let k=0;k<cch;k++)lv.xst.push(tdv.getUint16(q+k*2,true));
+    return{lv,next:q+cch*2};
+  };
+  const cLst=tdv.getInt16(L.fc,true);if(cLst<=0||2+cLst*28>L.lcb)return null;
+  const lsts=new Map();let p=L.fc+L.lcb;
+  for(let i=0;i<cLst;i++){
+    const o=L.fc+2+i*28,lsid=tdv.getInt32(o,true),n=(tbl[o+26]&1)?1:9,lvls=[];
+    for(let k=0;k<n;k++){const r=readLvl(p);lvls.push(r.lv);p=r.next;}
+    if(!lsts.has(lsid))lsts.set(lsid,lvls);
+  }
+  const lfoMac=tdv.getUint32(F.fc,true);if(lfoMac>0x7FFE||4+lfoMac*16>F.lcb)return null;
+  const lfos=[];
+  for(let i=0;i<lfoMac;i++){const o=F.fc+4+i*16;lfos.push({lsid:tdv.getInt32(o,true),n:tbl[o+12],start:[],fmt:[]});}
+  let q=F.fc+4+lfoMac*16;
+  for(const f of lfos){
+    q+=4; // LFOData.cp
+    for(let j=0;j<f.n;j++){
+      need(q+8);
+      const st=tdv.getInt32(q,true),flags=tdv.getUint32(q+4,true),il=flags&0xF;q+=8;
+      if(flags&0x20){const r=readLvl(q);f.fmt[il]=r.lv;q=r.next;}
+      else if(flags&0x10)f.start[il]=st;
+    }
+  }
+  const cnt=new Map();
+  return gp=>{
+    const a=_sprmAt(gp,0x460B);if(a<0)return "";
+    let ilfo=(gp[a]|(gp[a+1]<<8));if(ilfo>=0x8000)ilfo-=0x10000;
+    if(ilfo===0||ilfo===-2047)return ""; // 0x0000、0xF801：不在清單裡
+    const idx=ilfo<0?-ilfo:ilfo,f=lfos[idx-1];if(!f)return "";
+    const lvls=lsts.get(f.lsid);if(!lvls)return "";
+    const b=_sprmAt(gp,0x260A);let il=b<0?0:gp[b];
+    if(il===0x0C)return ""; // 清單略過這段、不計數
+    il=Math.min(il,8);
+    const lvAt=j=>f.fmt[j]||lvls[Math.min(j,lvls.length-1)];
+    const stAt=j=>f.start[j]!=null?f.start[j]:(lvAt(j)?lvAt(j).start:1);
+    const L0=lvAt(il);if(!L0)return "";
+    const key=f.start.some(x=>x!=null)?"f"+idx:"l"+f.lsid;
+    let c=cnt.get(key);if(!c){c=[];cnt.set(key,c);}
+    c[il]=c[il]==null?stAt(il):c[il]+1;
+    for(let j=il+1;j<9;j++){const d=lvAt(j);if(!(d&&d.noRestart&&d.restartLim===0))c[j]=null;}
+    if(L0.nfc===0x17)return ""; // 項目符號不補字
+    let out="";
+    for(let k=0;k<L0.xst.length;k++){
+      if(L0.nums.includes(k+1)){
+        const j=L0.xst[k];if(j>il||j>8)continue;
+        const v=c[j]==null?stAt(j):c[j];
+        out+=_numFmt(v,L0.legal?"decimal":(_MSONFC[lvAt(j)?lvAt(j).nfc:0]||"decimal"));
+      }else out+=String.fromCharCode(L0.xst[k]);
+    }
+    return out;
+  };
+}
+function readDocTables(buf,opt){
+  const u8=new Uint8Array(buf),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  if(u8.length<512||dv.getUint32(0,true)!==0xE011CFD0)throw new Error("不是 .doc（Word 97-2003）檔");
+  /* ---- CFB ---- */
+  const ssz=1<<dv.getUint16(30,true);
+  const firstDir=dv.getUint32(48,true),miniCut=dv.getUint32(56,true),firstMini=dv.getUint32(60,true);
+  const nDifat=dv.getUint32(72,true);let firstDifat=dv.getUint32(68,true);
+  const secOff=s=>512+s*ssz;
+  const fatSecs=[];
+  for(let i=0;i<109;i++){const v=dv.getUint32(76+i*4,true);if(v!==0xFFFFFFFF)fatSecs.push(v);}
+  for(let d=0,s=firstDifat;d<nDifat&&s!==0xFFFFFFFE&&s!==0xFFFFFFFF;d++){
+    const base=secOff(s),per=ssz/4-1;
+    for(let i=0;i<per;i++){const v=dv.getUint32(base+i*4,true);if(v!==0xFFFFFFFF)fatSecs.push(v);}
+    s=dv.getUint32(base+per*4,true);
+  }
+  const fat=[];for(const fs of fatSecs){const base=secOff(fs);for(let i=0;i<ssz/4;i++)fat.push(dv.getUint32(base+i*4,true));}
+  function chain(start){const out=[];let s=start,guard=0;while(s!==0xFFFFFFFE&&s!==0xFFFFFFFF&&guard++<1e6){out.push(s);s=fat[s];}return out;}
+  function readChain(start,size){
+    const secs=chain(start),out=new Uint8Array(secs.length*ssz);
+    secs.forEach((s,i)=>out.set(u8.subarray(secOff(s),secOff(s)+ssz),i*ssz));
+    return out.subarray(0,size);
+  }
+  // 目錄
+  const dirBytes=readChain(firstDir,chain(firstDir).length*ssz),entries=[];
+  for(let o=0;o+128<=dirBytes.length;o+=128){
+    const edv=new DataView(dirBytes.buffer,dirBytes.byteOffset+o,128);
+    const nameLen=edv.getUint16(64,true);if(!nameLen)continue;
+    let name="";for(let i=0;i<nameLen-2;i+=2)name+=String.fromCharCode(edv.getUint16(i,true));
+    entries.push({name,type:edv.getUint8(66),start:edv.getUint32(116,true),size:edv.getUint32(120,true)});
+  }
+  const root=entries.find(e=>e.type===5);
+  // mini FAT / mini stream
+  let miniFat=[],miniData=null;
+  if(root&&firstMini!==0xFFFFFFFE){
+    const mfb=readChain(firstMini,chain(firstMini).length*ssz);
+    const mdv=new DataView(mfb.buffer,mfb.byteOffset,mfb.byteLength);
+    for(let i=0;i<mfb.length/4;i++)miniFat.push(mdv.getUint32(i*4,true));
+    miniData=readChain(root.start,root.size);
+  }
+  function readStream(name){
+    const e=entries.find(x=>x.name===name&&x.type===2);
+    if(!e)return null;
+    if(e.size<miniCut&&miniData){
+      const out=new Uint8Array(e.size);let s=e.start,p=0,guard=0;
+      while(s!==0xFFFFFFFE&&s!==0xFFFFFFFF&&guard++<1e6){
+        const n=Math.min(64,e.size-p);out.set(miniData.subarray(s*64,s*64+n),p);p+=n;s=miniFat[s];
+      }
+      return out;
+    }
+    return readChain(e.start,e.size);
+  }
+  /* ---- FIB ---- */
+  const wd=readStream("WordDocument");
+  if(!wd)throw new Error("找不到 WordDocument 串流");
+  const wdv=new DataView(wd.buffer,wd.byteOffset,wd.byteLength);
+  if(wdv.getUint16(0,true)!==0xA5EC)throw new Error("FIB 簽名不符");
+  const flags=wdv.getUint16(0x000A,true);
+  if(flags&0x0100)throw new Error("檔案已加密，無法解析");
+  const tblName=(flags&0x0200)?"1Table":"0Table";
+  const csw=wdv.getUint16(32,true);
+  const cslwOff=34+csw*2,cslw=wdv.getUint16(cslwOff,true);
+  const fibRgLw=cslwOff+2;
+  const ccpText=wdv.getInt32(fibRgLw+12,true);
+  const ccpAll=ccpText+wdv.getInt32(fibRgLw+16,true)+wdv.getInt32(fibRgLw+20,true); // 含註腳與頁首頁尾（會期在頁首）
+  const blob=fibRgLw+cslw*4+2;
+  const pair=i=>({fc:wdv.getUint32(blob+i*8,true),lcb:wdv.getUint32(blob+i*8+4,true)});
+  const btePapx=pair(13),clx=pair(33);
+  const tbl=readStream(tblName);
+  if(!tbl||!clx.lcb)throw new Error("找不到 Table 串流／Clx");
+  const tdv=new DataView(tbl.buffer,tbl.byteOffset,tbl.byteLength);
+  /* ---- Clx → piece table ---- */
+  let o=clx.fc,end=clx.fc+clx.lcb;
+  while(o<end&&tbl[o]===0x01){o+=1;o+=2+tdv.getInt16(o,true);}
+  if(o>=end||tbl[o]!==0x02)throw new Error("Clx 內找不到 piece table");
+  const lcbPlc=tdv.getUint32(o+1,true);o+=5;
+  const n=(lcbPlc-4)/12|0;
+  const cps=[];for(let i=0;i<=n;i++)cps.push(tdv.getUint32(o+i*4,true));
+  const pieces=[];
+  for(let i=0;i<n;i++){
+    const p=o+(n+1)*4+i*8,fcRaw=tdv.getUint32(p+2,true);
+    pieces.push({cpStart:cps[i],cpEnd:cps[i+1],comp:!!(fcRaw&0x40000000),fc:fcRaw&0x3FFFFFFF});
+  }
+  function cp2fc(cp){
+    for(const pc of pieces)if(cp>=pc.cpStart&&cp<pc.cpEnd)
+      return pc.comp?(pc.fc/2|0)+(cp-pc.cpStart):pc.fc+(cp-pc.cpStart)*2;
+    return -1;
+  }
+  let text="";
+  for(const pc of pieces){
+    const cnt=pc.cpEnd-pc.cpStart;
+    if(pc.comp){const base=pc.fc/2|0;for(let i=0;i<cnt;i++)text+=String.fromCharCode(wd[base+i]);}
+    else{for(let i=0;i<cnt;i++)text+=String.fromCharCode(wdv.getUint16(pc.fc+i*2,true));}
+    if(text.length>=ccpAll)break;
+  }
+  const hdrText=text.slice(ccpText,ccpAll);
+  text=text.slice(0,ccpText);
+  /* ---- PAPX：查段落 sprm ---- */
+  let bteFcs=[],btePns=[];
+  if(btePapx.lcb){
+    const bn=(btePapx.lcb-4)/8|0;
+    for(let i=0;i<=bn;i++)bteFcs.push(tdv.getUint32(btePapx.fc+i*4,true));
+    for(let i=0;i<bn;i++)btePns.push(tdv.getUint32(btePapx.fc+(bn+1)*4+i*4,true)&0x3FFFFF);
+  }
+  function paraSprms(fc){ // 回傳含指定 fc 之段落的 grpprl（Uint8Array）或 null
+    let lo=0,hi=btePns.length-1,pn=-1;
+    for(let i=0;i<btePns.length;i++)if(fc>=bteFcs[i]&&fc<bteFcs[i+1]){pn=btePns[i];break;}
+    if(pn<0)return null;
+    const page=pn*512;if(page+512>wd.length)return null;
+    const crun=wd[page+511];
+    for(let j=0;j<crun;j++){
+      const f0=wdv.getUint32(page+j*4,true),f1=wdv.getUint32(page+(j+1)*4,true);
+      if(fc>=f0&&fc<f1){
+        const b=wd[page+(crun+1)*4+j*13];
+        if(!b)return new Uint8Array(0);
+        let px=page+b*2,cb=wd[px];px++;
+        let len;if(cb===0){len=wd[px]*2;px++;}else len=cb*2-1;
+        return wd.subarray(px+2,px+len); // 跳過 istd 2 bytes
+      }
+    }
+    return null;
+  }
+  function hasSprm(gp,code){
+    if(!gp)return false;
+    let i=0;
+    while(i+2<=gp.length){
+      const sprm=gp[i]|(gp[i+1]<<8);i+=2;
+      const spra=sprm>>13;let sz;
+      if(spra===0||spra===1)sz=1;else if(spra===2||spra===4||spra===5)sz=2;
+      else if(spra===3)sz=4;else if(spra===7)sz=3;
+      else{sz=1+gp[i];} // spra 6：變長
+      if(sprm===code)return true;
+      i+=sz;
+    }
+    return false;
+  }
+  const TTP=0x2417,INTBL=0x2416;
+  let numPre=null;
+  if(opt&&opt.num){
+    try{numPre=_docNumbering(tbl,tdv,pair,wdv.getUint16(fibRgLw+cslw*4,true));}catch(e){numPre=null;} // 清單表讀不懂就照原本（不補）
+  }
+  /* ---- 依標記重建表格 ---- */
+  const tables=[];let rows=[],cells=[],cellBuf="",body="";
+  let lastBody=""; // opt 時：表格正上方最近一段有字的段落（同 .docx 的 rows.lead）
+  const flush=()=>{if(rows.length){if(opt){rows.lead=lastBody;lastBody="";}tables.push(rows);rows=[];}};
+  const clean=s=>s.replace(/[\u0013\u0014\u0015\u0001\u0008\u0002\u0005]/g,"").replace(/\u000b/g,"\n").replace(/\u00a0/g," ").replace(/\u001e/g,"-").replace(/\u001f/g,"");
+  let pStart=0; // 目前這段在 cellBuf 裡的起點（補自動編號前綴用）
+  const addPre=gp=>{if(!numPre)return;const t=numPre(gp);if(t)cellBuf=cellBuf.slice(0,pStart)+t+cellBuf.slice(pStart);};
+  for(let cp=0;cp<text.length;cp++){
+    const ch=text[cp];
+    if(ch==="\u0007"){
+      const gp=paraSprms(cp2fc(cp));
+      if(hasSprm(gp,TTP)){ if(cellBuf.trim())cells.push(clean(cellBuf)); if(cells.length)rows.push(cells); cells=[];cellBuf=""; }
+      else{ addPre(gp); cells.push(clean(cellBuf));cellBuf=""; }
+      pStart=0;
+      continue;
+    }
+    if(ch==="\r"||ch==="\f"){
+      const gp=paraSprms(cp2fc(cp));
+      if(ch==="\r")addPre(gp);
+      if(hasSprm(gp,INTBL)){cellBuf+="\n";}
+      else{ flush(); body+=cellBuf+"\n"; if(opt){const t=clean(cellBuf).trim();if(t)lastBody=t;} cellBuf=""; cells=[]; }
+      pStart=cellBuf.length;
+      continue;
+    }
+    cellBuf+=ch;
+  }
+  flush();
+  const cleanTables=tables.map(rws=>{const t=rws.map(r=>r.map(c=>c.replace(/[ \t\u3000]+$/gm,"").trim()));if(rws.lead!=null)t.lead=rws.lead;return t;});
+  return{tables:cleanTables,text:clean(body+"\n"+cellBuf+"\n"+hdrText.replace(/[\u0007\r\f]/g,"\n"))};
+}
+const lyPpgUrl=u=>/^https:\/\/ppg\.ly\.gov\.tw\/[^\s"'<>\\]*$/i.test(String(u||""))?String(u):"";
+function lyOffFileUrl(u,ext){ // 只收議事網下載區的檔案；官方資料偶有把 PDF 填進 doc 欄、只填到目錄、或用反斜線的情形
+  u=String(u||"").replace(/\\/g,"/");
+  return /^https:\/\/ppg\.ly\.gov\.tw\/ppg\/download\/[^?#\s]+$/i.test(u)&&new RegExp("\\.(?:"+ext+")$","i").test(u)?u:"";
+}
+const _CT=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+const _RELS=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+const _STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="DFKai-SB" w:eastAsia="標楷體" w:hAnsi="DFKai-SB" w:cs="DFKai-SB"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`;
+const _DRELS=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+const gzDownload=(name,bytes,mime)=>saveBlob(name,new Blob([bytes],{type:mime||"application/octet-stream"}));
+
+/* =================== 工具：公報質詢摘錄器 =================== */
+/* 全部本機運算：.doc 走既有 readDocTables().text（段落流），.docx 走 readDocxText；
+   切段靠發言標記（換人＝出現不同「X委員YY：」），非靠主席措辭；
+   header 錨點＝主任秘書宣布法定人數；質詢區下界＝「今日登記發言委員均已詢答完畢」。 */
+const _GZ_SECT=`<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>`;
+function _gzPara(text,o){
+  o=o||{};const sz=o.size||28;
+  const rpr=`<w:rFonts w:ascii="DFKai-SB" w:hAnsi="DFKai-SB" w:eastAsia="標楷體" w:cs="DFKai-SB"/>${o.bold?"<w:b/><w:bCs/>":""}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`;
+  const ppr=`<w:spacing w:before="0" w:after="${o.center?80:60}" w:line="360" w:lineRule="auto"/>${o.center?'<w:jc w:val="center"/>':'<w:jc w:val="both"/>'}`;
+  return `<w:p><w:pPr>${ppr}</w:pPr><w:r><w:rPr>${rpr}</w:rPr><w:t xml:space="preserve">${xesc(text)}</w:t></w:r></w:p>`;
+}
+function buildGazetteDocx(blocks){ // blocks: [{type:'title'|'note'|'heading'|'para', text}]
+  const body=blocks.map(b=>{
+    if(b.type==='title')return _gzPara(b.text,{center:true,bold:true,size:32});
+    if(b.type==='note')return _gzPara(b.text,{center:true,bold:true,size:24});
+    if(b.type==='heading')return _gzPara(b.text,{center:true,bold:true,size:30});
+    return _gzPara(b.text,{});
+  }).join("");
+  const xml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}${_GZ_SECT}</w:body></w:document>`;
+  return zipStore([
+    {name:"[Content_Types].xml",data:_CT},
+    {name:"_rels/.rels",data:_RELS},
+    {name:"word/document.xml",data:xml},
+    {name:"word/styles.xml",data:_STYLES},
+    {name:"word/_rels/document.xml.rels",data:_DRELS},
+  ]);
+}
+const _GZ_OFFICER=/(部長|次長|總裁|副總裁|董事長|副董事長|董事|監事|理事長|局長|副局長|處長|副處長|署長|副署長|司長|副司長|廳長|主任秘書|秘書長|副秘書長|主任委員|副主任委員|主任|主委|政務委員|委員長|執行長|總經理|副總經理|參事|指揮官|署本部|首長)/;
+const _GZ_EXCL=new Set(["專門委員","召集委員","出席委員","列席委員","請假委員","委員"]);
+const _GZ_LABEL=/^([\u4e00-\u9fffA-Za-z·．\u00b7]{2,14})[：:]/;
+function _gzKind(lab){
+  if(!lab)return null;
+  if(lab==='主席')return 'chair';
+  if(lab.indexOf('委員')>=0 && !_GZ_EXCL.has(lab))return 'member';
+  if(_GZ_OFFICER.test(lab))return 'officer';
+  if(lab==='提案人'||lab==='連署人')return 'noise';
+  return 'other';
+}
+function gzMemberDisplay(lab){const m=lab.match(/^(.)委員([\s\S]*)$/);return m?`${m[1]}${m[2].trim()}委員`:lab;}
+function parseGazette(rawText){
+  const paras=String(rawText).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const label=p=>{const m=p.match(_GZ_LABEL);return m?m[1]:null;};
+  const qi=paras.findIndex(p=>/主任秘書[\s\S]*?[：:][\s\S]*?(已足法定人數|已達法定人數)/.test(p));
+  let stop=paras.findIndex(p=>/今日登記發言委員均已詢答完畢/.test(p));
+  if(stop<0)stop=paras.findIndex(p=>/^(請議事人員|請議事委員)[\s\S]*宣讀[\s\S]*(提案|預算)/.test(p));
+  if(stop<0)stop=paras.length;
+  const qa=paras.slice(0,stop);
+  const turns=[];let cur=null;
+  for(const p of qa){const lab=label(p);if(lab){cur={lab,kind:_gzKind(lab),paras:[p]};turns.push(cur);}else if(cur)cur.paras.push(p);}
+  const slots=[];let cs=null;
+  for(const t of turns){
+    if(t.kind==='member'){ if(!cs||cs.member!==t.lab){cs={member:t.lab,turns:[t]};slots.push(cs);} else cs.turns.push(t); }
+    else if(cs && (t.kind==='officer'||t.kind==='chair'||t.kind==='other')) cs.turns.push(t);
+  }
+  const byMember=new Map();
+  for(const s of slots){ const n=s.turns.reduce((a,t)=>a+t.paras.length,0); const prev=byMember.get(s.member); if(!prev||n>prev._n){s._n=n;byMember.set(s.member,s);} }
+  return { paras, headerEnd:qi, turns, slots:[...byMember.values()], members:[...byMember.keys()], title:paras[0]||"立法院公報質詢摘錄" };
+}
+function gzKeywordTurns(parsed,kws,skipFirstLines){
+  const hits=[],seen=new Set();
+  for(const t of parsed.turns){
+    const first=t.paras[0];
+    if(skipFirstLines&&skipFirstLines.has(first))continue;
+    const txt=t.paras.join("\n");
+    for(const kw of kws){ if(kw && txt.indexOf(kw)>=0){ if(!seen.has(first)){seen.add(first);hits.push(t);} break; } }
+  }
+  return hits;
+}
+async function gzReadText(name,buf){
+  const n=(name||"").toLowerCase();
+  if(n.endsWith(".docx"))return await readDocxText(buf);
+  if(n.endsWith(".doc"))return readDocTables(buf).text;
+  try{return readDocTables(buf).text;}catch(e){return await readDocxText(buf);}
+}
+/* ---- 公報 API：期間搜尋＋通用發言者切分（不限委員，機關代表／學者專家同樣切得出） ---- */
+const _GS_API="https://ly.govapi.tw/v2";           // 兩個網域皆回 Access-Control-Allow-Origin:*，瀏覽器可直連
+const _GS_POOL=4, _GS_DB="lyGazette", _GS_DICT="lyGazetteOrgDict";
+const _GS_TRY=4;                                   // 暫時性錯誤（限流／5xx／斷線）的重試次數
+const _GS_SPK=/^([一-鿿][一-鿿（）()·　 A-Za-z]{0,24})：/;
+/* 名單標題實際長相很雜：「答詢官員」「二、列席政府機關代表」「應邀出席人員」…，容許編號前綴 */
+const _GS_ROSTER=/^[〇零一二三四五六七八九十百０-９\d]{0,3}[、．.]?[　\s]*(答詢官員|答復官員|列席官員|列席人員|列席單位|列席政府機關代表|列席機關代表|政府機關代表|出席官員|出席人員|應邀出席人員|應邀列席人員|備詢人員|列席指導)/;
+const _GS_STOP=/^(時間|地點|主席|議程|紀錄|記錄|出席委員|列席委員|請假委員)/;
+const _GS_CTXN=1;                                  // 上下文：前後各一位發言者
+const _GS_CHAIR=/^主席/;                            // 「主席」「主席（○委員○○）」皆算
+/* 段首「○○：」不是發言者的：名單抬頭、議程與議事處的欄名（「議事處意見」「討論事項第一案」「主席宣告」）。2026-10 拿 12 份公報跟第三方逐段對過 */
+const _GS_NOSPK=/^(出席|列席|請假|專門|召集|應邀|答詢|答復|備詢|政府機關)|^委員$|提案$|意見$|宣告$|裁示$|結果$|事項/;
+const _GS_TITLE2=/秘書|顧問|專員|組長|檢察|法官|將軍|發言人|召集人/;   // _GZ_OFFICER 沒列、又不含「委員長席…」字的職稱，例如「李執行秘書志遠」
+/* Word 的功能變數指令（掃描圖檔的 INCLUDEPICTURE 等）讀檔時會殘留成文字，切段前拿掉 */
+const _GS_FIELD=/(?:INCLUDEPICTURE|INCLUDETEXT|HYPERLINK|EMBED|SHAPE)(?:\s+(?:\\[a-z*]|"[^"\n]*"|MERGEFORMAT(?:INET)?|[A-Za-z][\w.]*))*/g;
+let _gsDb=null;
+function _gsIdb(){
+  if(_gsDb)return _gsDb;
+  _gsDb=new Promise((res,rej)=>{const r=indexedDB.open(_GS_DB,1);
+    r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("kv"))d.createObjectStore("kv");};
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}).catch(()=>null); // 隱私模式停用時退回無快取
+  return _gsDb;
+}
+async function _gsGet(k){const d=await _gsIdb();if(!d)return null;
+  return new Promise(res=>{try{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(e){res(null);}});}
+async function _gsPut(k,v){const d=await _gsIdb();if(!d)return;try{d.transaction("kv","readwrite").objectStore("kv").put(v,k);}catch(e){}}
+async function _gsClear(){const d=await _gsIdb();if(!d)return;try{d.transaction("kv","readwrite").objectStore("kv").clear();}catch(e){}}
+const _gsSleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function _gsFetchBytes(url,tries){
+  const n=tries||_GS_TRY;let last="無回應";
+  for(let i=0;i<n;i++){
+    if(i)await _gsSleep(Math.min(8000,400*Math.pow(2,i))+Math.random()*400);
+    let r=null;
+    try{r=await fetch(url,{cache:"no-store"});}catch(e){last="連線中斷";continue;}
+    if(r.ok)return new Uint8Array(await r.arrayBuffer());
+    last="HTTP "+r.status;
+    if(r.status!==429&&r.status<500)break;
+    const ra=parseInt(r.headers.get("retry-after")||"",10);
+    if(ra>0)await _gsSleep(Math.min(20000,ra*1000));
+  }
+  throw new Error(last);
+}
+/* 一次抓數百份很容易撞上限流或暫時性錯誤：429／5xx／斷線會退避重試，404／403 這種重試也沒用就直接放棄。
+   丟出的錯誤只帶原因不帶網址，呼叫端才能把相同原因歸併計數。 */
+async function _gsJSON(url,tries){
+  const n=tries||_GS_TRY;let last="無回應";
+  for(let i=0;i<n;i++){
+    if(i)await _gsSleep(Math.min(8000,400*Math.pow(2,i))+Math.random()*400);
+    let r=null;
+    try{r=await fetch(url,{cache:"no-store"});}catch(e){last="連線中斷";continue;}
+    if(r.ok)return r.json();
+    last="HTTP "+r.status;
+    if(r.status!==429&&r.status<500)break;
+    const ra=parseInt(r.headers.get("retry-after")||"",10);
+    if(ra>0)await _gsSleep(Math.min(20000,ra*1000));
+  }
+  throw new Error(last);
+}
+/* 過去卷別不會再變＝永久快取；當年度卷給 6 小時 TTL */
+async function _gsVolume(vol,thisVol,tick){
+  const key="vol:"+vol,hit=await _gsGet(key);
+  if(hit&&(vol!==thisVol||Date.now()-hit.t<6*3600e3)){tick&&tick(hit.rows.length,true);return hit.rows;}
+  let rows=[];
+  for(let p=1;;p++){
+    const j=await _gsJSON(`${_GS_API}/gazette_agendas?${new URLSearchParams({卷:String(vol),limit:"500",page:String(p)})}`);
+    rows=rows.concat(j.gazetteagendas||[]);tick&&tick(rows.length,false);
+    if(!j.total_page||p>=j.total_page)break;
+  }
+  await _gsPut(key,{t:Date.now(),rows});return rows;
+}
+async function _gsParsed(url){const key="doc:"+url,hit=await _gsGet(key);if(hit)return hit.j;
+  const j=await _gsJSON(url);await _gsPut(key,{t:Date.now(),j});return j;}
+/* 只用第三方開放資料（不做官方備援） */
+async function _gsLoadJob(job){job.used=job.url;return _gsParsed(job.url);}
+async function _gsPoolRun(items,worker,tick){
+  const out=new Array(items.length);let i=0,done=0;
+  await Promise.all(Array.from({length:Math.min(_GS_POOL,items.length)},async()=>{
+    while(i<items.length){const k=i++;
+      try{out[k]=await worker(items[k],k);}catch(e){out[k]={__err:e.message||String(e)};}
+      tick&&tick(++done,items.length);}
+  }));
+  return out;
+}
+/* blocks → 一段段發言。有 persons 名單時以名單為準（與 API 自帶的 person_count 逐人吻合）。 */
+function gsSplitSpeeches(parsed){
+  const persons=new Set(parsed.persons||[]);const out=[];let cur=null,section="";
+  for(const blk of (parsed.blocks||[])){
+    const lines=Array.isArray(blk)?blk:[String(blk)];if(!lines.length)continue;
+    const head=String(lines[0]);
+    if(head.indexOf("段落：")===0){section=head.slice(3).trim();continue;}
+    const m=head.match(_GS_SPK),name=m&&m[1].trim();
+    const isSpk=name&&(persons.size?persons.has(name):/[委員長席師授所理事監研究處司科]/.test(name));
+    if(isSpk){cur={speaker:name,section,lines:[head.slice(m[0].length),...lines.slice(1)]};out.push(cur);}
+    else if(cur)cur.lines.push(...lines);
+  }
+  return out.map(s=>({speaker:s.speaker,section:s.section,text:s.lines.join("\n").trim()}));
+}
+/* 名單不一定在開頭：報告事項＋討論事項分開的場次，「答詢官員」可能掉到第 4、5 個 block，
+   只掃 blocks[0] 會整份漏掉，該場所有機關代表就都判不出機關。逐一掃過所有 block。 */
+function _gsRoster(parsed){
+  const out=[];
+  for(const blk of (parsed.blocks||[])){
+    const lines=Array.isArray(blk)?blk:[String(blk)];
+    if(!lines.length)continue;
+    if(_GS_SPK.test(String(lines[0])))continue;   // 發言段落不當名單看
+    let on=false;
+    for(const raw of lines){
+      const line=String(raw).replace(/[　\s]+/g," ").trim();if(!line)continue;
+      const m=line.match(_GS_ROSTER);
+      if(m){on=true;out.push(line.slice(m[0].length).trim());continue;}
+      if(on){if(_GS_STOP.test(line.replace(/ /g,""))){on=false;continue;}out.push(line);}
+    }
+  }
+  return out.filter(Boolean);
+}
+/* 發言者→機關，四層：1 公報開頭名單　2 發言者自帶機關　3 跨文件累積字典　4 使用者關鍵字 */
+function gsOrgMap(parsed,learned){
+  const roster=_gsRoster(parsed),map={};
+  for(const p of (parsed.persons||[])){
+    if(p==="主席"||p.indexOf("主席（")===0)continue;
+    const inline=p.match(/^(.*?(?:院|部|會|處|署|局|館|行|司|委員會|總處|學院|基金會|公司))(?:書面資料|書面報告)$/);
+    if(inline){map[p]=inline[1];continue;}
+    let hit=null;
+    for(let n=3;n>=1&&!hit;n--){
+      if(p.length-1-n<1)continue;
+      const title=p.slice(1,p.length-n),full=p[0]+p.slice(-n);
+      const line=roster.find(l=>l.indexOf(title+full)>=0);
+      if(line){const org=line.slice(0,line.indexOf(title+full)).trim().replace(/^[、，,;；]/,"").replace(/(政務|常務)$/,"");if(org)hit=org;}
+    }
+    if(hit){map[p]=hit;continue;}
+    if(learned&&learned[p])map[p]=learned[p];
+  }
+  return map;
+}
+/* 連續同一位發言者的段落合成一「輪」，上下文才不會被同一人的接續段吃掉 */
+function gsAnyHit(hay,ws){return !ws.length||ws.some(w=>String(hay).indexOf(w)>=0);}
+/* 畫面上把命中的關鍵字加粗：先切字串再逐段跳脫，不在跳脫後的 HTML 上找字（關鍵字含 & < 也不會弄壞標記）；長的先比，「年終工作獎金」不會被「年終」切開 */
+function gsMarkHits(text,ws){
+  const esc=x=>String(x).replace(/[&<>\x22]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\x22":"&quot;"}[c]));
+  const t=String(text==null?"":text),list=[...new Set((ws||[]).filter(Boolean))].sort((a,b)=>b.length-a.length);
+  if(!list.length)return esc(t);
+  const re=new RegExp(list.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
+  let out="",at=0,m;
+  while((m=re.exec(t))){out+=esc(t.slice(at,m.index))+"<b>"+esc(m[0])+"</b>";at=m.index+m[0].length;}
+  return out+esc(t.slice(at));
+}
+/* 單份公報依條件選段，回傳 {agenda,items} 或 null。一般模式與深掃共用同一套判準。 */
+function gsPickDoc(d,o){
+  const picks=(o&&o.picks)||null,kwW=(o&&o.kwW)||[],ctxN=(o&&o.ctxN)||_GS_CTXN;
+  const keep=[];
+  d.speeches.forEach((sp,i)=>{
+    if(picks&&!picks.has(sp.speaker))return;
+    if(kwW.length&&!gsAnyHit(sp.text,kwW))return;
+    keep.push(i);
+  });
+  if(!keep.length)return null;
+  /* 上下文一律帶出：命中者的整輪答詢完整收錄，再往前後各補 _GS_CTXN 位發言者 */
+  const idx=new Set(keep),hit=new Set(keep);
+  {
+    const {turns,of}=gsBuildTurns(d.speeches),want=new Set();
+    keep.forEach(i=>gsCtxRange(turns,of[i],ctxN).forEach(t=>want.add(t)));
+    want.forEach(t=>{for(let i=turns[t].from;i<=turns[t].to;i++)idx.add(i);});
+  }
+  const items=[...idx].filter(i=>i>=0&&i<d.speeches.length).sort((a,b)=>a-b)
+    .map(i=>({speaker:d.speeches[i].speaker,section:d.speeches[i].section,text:d.speeches[i].text,
+              org:d.orgMap[d.speeches[i].speaker]||"",hit:hit.has(i)}));
+  return {agenda:d.agenda,items};
+}
+function gsBuildTurns(speeches){
+  const turns=[],of=[];
+  (speeches||[]).forEach((sp,i)=>{
+    const last=turns[turns.length-1];
+    if(last&&last.speaker===sp.speaker)last.to=i;else turns.push({speaker:sp.speaker,from:i,to:i});
+    of.push(turns.length-1);
+  });
+  return {turns,of};
+}
+/* 由命中的那一輪往外取 n 輪；主席的程序發言（「請○○答復」之類）照收但不佔額度 */
+function gsCtxRange(turns,t0,n){
+  const keep=new Set([t0]);
+  for(const dir of [-1,1]){
+    let left=n;
+    for(let t=t0+dir;t>=0&&t<turns.length&&left>0;t+=dir){
+      keep.add(t);
+      if(!_GS_CHAIR.test(turns[t].speaker))left--;
+    }
+  }
+  return keep;
+}
+function gsLearnOrgs(list,into){const d=into||{};
+  for(const j of list){const m=gsOrgMap(j,null);for(const k in m)if(!d[k])d[k]=m[k];}return d;}
+function _gsLoadDict(){try{return JSON.parse(localStorage.getItem(_GS_DICT)||"{}");}catch(e){return {};}}
+function _gsSaveDict(d){try{localStorage.setItem(_GS_DICT,JSON.stringify(d));}catch(e){}}
+function _gsYmd(d){const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+/* 卷≈民國年，但 12 月的會議常排進次年卷，故前後各多掃一卷 */
+function _gsVols(from,to){const a=+from.slice(0,4)-1911,b=+to.slice(0,4)-1911,o=[];for(let v=a;v<=b+1;v++)o.push(v);return o;}
+function _gsDate(a){return (a.會議日期&&a.會議日期[0])||"";}
+function _gsInRange(a,f,t){return (a.會議日期||[]).some(d=>d>=f&&d<=t);}
+/* 一份公報只留「名單＋發言者＋段數」這種小東西，全文留在 IndexedDB，
+   幾百份的索引才塞得進記憶體。之後點名要誰，再從快取重讀那幾份切段。 */
+function gsIndexDoc(parsed,dict){
+  const speeches=gsSplitSpeeches(parsed),counts={};
+  speeches.forEach(sp=>{counts[sp.speaker]=(counts[sp.speaker]||0)+1;});
+  return {orgMap:gsOrgMap(parsed,dict),counts,roster:_gsRoster(parsed),n:speeches.length};
+}
+/* 把整批索引彙整成「機關 → 發言者」的目錄。機關判不出來的獨立成一組，
+   不會像以前那樣被靜悄悄濾掉；列席名單原文一併留著給人目視核對。 */
+function gsBuildRoster(index){
+  const byOrg=new Map(),lines=new Set();
+  for(const d of (index||[])){
+    for(const sp in (d.counts||{})){
+      const org=(d.orgMap||{})[sp]||"";
+      if(!byOrg.has(org))byOrg.set(org,new Map());
+      const m=byOrg.get(org),v=m.get(sp)||{n:0,docs:0};
+      v.n+=d.counts[sp];v.docs++;m.set(sp,v);
+    }
+    (d.roster||[]).forEach(l=>lines.add(l));
+  }
+  const groups=[...byOrg.entries()].map(([org,m])=>{
+    const people=[...m.entries()].map(([speaker,v])=>({speaker,n:v.n,docs:v.docs}))
+      .sort((a,b)=>b.n-a.n||a.speaker.localeCompare(b.speaker));
+    return {org,people,n:people.reduce((t,x)=>t+x.n,0)};
+  });
+  groups.sort((a,b)=>(a.org?0:1)-(b.org?0:1)||b.n-a.n||a.org.localeCompare(b.org));
+  return {groups,rosterLines:[...lines]};
+}
+function _gsRoc(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?String(+m[1]-1911)+m[2]+m[3]:"日期不明";}
+function _gsMonth(a){return (_gsDate(a)||"").slice(0,7);}
+function _gsCite(a){return `立法院公報 ${a.卷}卷${a.期}期${a.冊別}冊，頁 ${a.起始頁碼}－${a.結束頁碼}`;}
+function gsRocIso(s){const m=/(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/.exec(String(s||""));
+  if(!m)return "";const p=n=>String(n).padStart(2,"0");return `${+m[1]+1911}-${p(+m[2])}-${p(+m[3])}`;}
+function gsIsoRoc(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${+m[1]-1911}/${m[2]}/${m[3]}`:"";}
+
+function gazetteExcerptTool(){
+  const markup=`
+  <div class="card">
+    <div class="modes" data-gmodes>
+      <button type="button" class="mode on" data-gmode="search">依期間搜尋</button>
+      <button type="button" class="mode" data-gmode="file">單份公報檔</button>
+    </div>
+
+    <div data-gpane="search">
+      <p class="meta">依日期區間逐份下載公報全文，先把<b>每一場的列席名單與發言者攤開給你看</b>，你點名要誰，再切出他的發言與前後文；也可以<b>不點名，直接用關鍵字搜尋這段期間所有的發言</b>。
+        資料取自第三方的立法院公報開放資料（ly.govapi.tw）。解析、篩選、輸出全在你的瀏覽器完成，本站不經手也不留存。</p>
+      <div class="errbox" id="gsErr"></div>
+
+      <div class="res-card">
+        <strong>一、掃描議程</strong>
+        <div class="field" style="margin-top:8px"><label for="gsFrom">會議日期（起）</label><input type="date" id="gsFrom" style="font-size:16px"></div>
+        <div class="field"><label for="gsTo">會議日期（迄）</label><input type="date" id="gsTo" style="font-size:16px"></div>
+        <div class="field"><label for="gsSubj">案由關鍵字（選填，先縮小要下載的份數）</label>
+          <input type="text" id="gsSubj" placeholder="留空＝期間內全部（建議）" style="font-size:16px"></div>
+        <p class="meta">這一欄<b>只比對議程的「案由」欄</b>，併案審查、公聽會、內文提及都不會寫機關名。<b>要搜得完整就留空。</b></p>
+        <button class="go" id="gsScan">掃描議程</button>
+        <div class="meta" id="gsScanMsg" style="margin-top:6px" aria-live="polite"></div>
+      </div>
+
+      <div class="res-card" id="gsIdxCard" hidden style="margin-top:12px">
+        <strong>二、下載全文並建立索引</strong>
+        <p class="meta" style="margin-top:8px">下載這些場次的全文，解析出列席名單與所有發言者，供下一步點名或搜尋關鍵字。依月分批、隨時可停；下載過的公報存在本機快取，第二次幾乎不用等。這一步不需要先填任何條件。</p>
+        <button class="go" id="gsIdxRun">開始下載</button>
+        <button type="button" class="addbtn" id="gsStop" hidden style="min-height:38px;margin-top:8px">停止</button>
+        <div class="meta" id="gsIdxMsg" style="margin-top:6px" aria-live="polite"></div>
+      </div>
+
+      <div class="res-card" id="gsPickCard" hidden style="margin-top:12px">
+        <strong>三、點名要節錄誰，或搜尋關鍵字 <span class="meta" id="gsPickCount"></span></strong>
+        <p class="meta" style="margin-top:6px">下面兩種條件<b>至少填一種</b>：只點名＝那些人的發言；只填關鍵字＝期間內所有發言者（含主席）講到關鍵字的段落；兩種都填＝點名的人講到關鍵字的段落。</p>
+        <div class="field" style="margin-top:8px"><label for="gsFind">在名單裡找（機關或人名）</label>
+          <input type="text" id="gsFind" placeholder="例：人事行政總處、素枝、處長" style="font-size:16px"></div>
+        <div id="gsPick"></div>
+        <div class="field" style="margin-top:10px"><label for="gsKw">發言內容關鍵字（可單獨使用，或搭配點名縮小）</label>
+          <input type="text" id="gsKw" placeholder="例：待遇 年終　多個用空白分隔，任一符合" style="font-size:16px"></div>
+        <p class="meta">命中者的<b>整段發言完整收錄</b>，並自動往前後各補一位發言者，把委員的提問帶進來（主席的程序發言照收但不佔額度）。畫面上命中的關鍵字會加粗。</p>
+        <button class="go" id="gsRun" style="margin-top:4px">產生節錄</button>
+        <div class="meta" id="gsRunMsg" style="margin-top:6px" aria-live="polite"></div>
+      </div>
+
+      <div class="result" id="gsOut" aria-live="polite"></div>
+    </div>
+
+    <div data-gpane="file" hidden>
+      <p class="meta">從單一份公報檔（委員會質詢紀錄）擷取：保留開頭到主任秘書宣布法定人數，之後只留你勾選的委員整段質詢（含機關答詢），可再依關鍵字加摘。適合公報尚未進開放資料、或你手上已有檔案時使用。全程在本機處理，檔案不離開這台裝置。</p>
+      <div class="field">
+        <label>上傳公報檔（.doc／.docx）</label>
+        <input type="file" id="gzFile" accept=".doc,.docx" class="impbtn">
+      </div>
+      <button class="go" id="gzLoad">讀取公報</button>
+      <div class="errbox" id="gzErr"></div>
+      <div id="gzPick" hidden style="margin-top:14px">
+        <div class="res-card">
+          <div class="meta" id="gzInfo" style="margin-bottom:8px"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <strong>勾選要摘錄的委員</strong>
+            <button type="button" class="addbtn" id="gzAll" style="min-height:38px">全選／全不選</button>
+          </div>
+          <div id="gzMembers" class="modes" style="flex-wrap:wrap;gap:8px"></div>
+          <div class="field" style="margin-top:12px">
+            <label>關鍵字／主題摘錄（可留白；多個用逗號分隔，含到的發言整段抓出）</label>
+            <input type="text" id="gzKw" placeholder="例：比特幣, 系統性風險, 房貸" style="font-size:16px">
+          </div>
+          <label class="chk" style="margin-top:8px"><input type="checkbox" id="gzHeader" checked> 保留開頭到「宣布法定人數」整段</label>
+          <button class="go" id="gzGen" style="margin-top:12px">產生 Word 檔</button>
+        </div>
+      </div>
+      <div class="result" id="gzResult"></div>
+    </div>
+  </div>`;
+  let parsed=null;
+  function wire(root){
+    const $=s=>root.querySelector(s);
+    const $$=s=>[...root.querySelectorAll(s)];
+    const smooth=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+
+    /* ---------- 模式切換 ---------- */
+    $$("[data-gmode]").forEach(b=>b.addEventListener("click",()=>{
+      $$("[data-gmode]").forEach(x=>x.classList.toggle("on",x===b));
+      $$("[data-gpane]").forEach(p=>p.hidden=p.dataset.gpane!==b.dataset.gmode);
+    }));
+
+    /* ==================== 模式一：依期間搜尋 ==================== */
+    const S={agendas:[],index:[],dict:_gsLoadDict(),result:null,picks:new Set(),rosterLines:[]};
+    /* .errbox 預設 display:none，要加 .show 才看得見（全站慣例）。
+       原本只改 hidden 屬性，被 CSS 蓋掉，等於所有錯誤訊息都印在看不見的地方。 */
+    const gsErr=msg=>{const b=$("#gsErr");
+      if(!msg){b.classList.remove("show");b.textContent="";return;}
+      b.textContent=msg;b.classList.add("show");b.scrollIntoView({behavior:smooth(),block:"nearest"});};
+    const words=s=>String(s||"").trim().split(/[\s,，、]+/).filter(Boolean);
+    const anyHit=gsAnyHit;
+    const today=new Date(),ago=new Date(today.getTime()-90*864e5);
+    $("#gsFrom").value=_gsYmd(ago);$("#gsTo").value=_gsYmd(today);
+
+    async function scan(){
+      gsErr("");
+      const from=$("#gsFrom").value,to=$("#gsTo").value;
+      if(!from||!to){gsErr("請填寫會議日期起訖。");return;}
+      if(from>to){gsErr("起日不可晚於迄日。");return;}
+      const btn=$("#gsScan"),msg=$("#gsScanMsg");
+      btn.disabled=true;btn.textContent="掃描中…";
+      try{
+        const thisVol=new Date().getFullYear()-1911;
+        let rows=[];
+        try{
+          for(const v of _gsVols(from,to)){
+            msg.textContent=`掃描第 ${v} 卷…`;
+            rows=rows.concat(await _gsVolume(v,thisVol,(n,c)=>{msg.textContent=`掃描第 ${v} 卷…${n} 筆${c?"（快取）":""}`;}));
+          }
+        }catch(e){throw new Error(`立法院公報開放資料（ly.govapi.tw）連不上（${e.message||e}），請稍後再試；急用時可到立法院議事網下載公報 Word 檔，改用「單份公報檔」節錄。`);}
+        const inR=rows.filter(a=>_gsInRange(a,from,to));
+        const subj=words($("#gsSubj").value);
+        S.agendas=inR.filter(a=>anyHit(a.案由||"",subj)).sort((x,y)=>_gsDate(y).localeCompare(_gsDate(x)));
+        msg.textContent=subj.length?`期間內共 ${inR.length} 場，案由命中 ${S.agendas.length} 場。`
+                                   :`期間內共 ${S.agendas.length} 場。`;
+        $("#gsOut").classList.remove("show");$("#gsOut").innerHTML="";
+        $("#gsIdxCard").hidden=false;$("#gsPickCard").hidden=true;
+        S.index=[];S.picks=new Set();
+        $("#gsIdxMsg").textContent=`待下載 ${S.agendas.length} 場、${jobsOf(S.agendas).length} 份公報全文。`;
+        $("#gsIdxCard").scrollIntoView({behavior:smooth(),block:"nearest"});
+      }catch(e){gsErr("掃描失敗："+(e.message||e));}
+      finally{btn.disabled=false;btn.textContent="掃描議程";}
+    }
+    /* 官方議程直接抓 Word 原檔；第三方議程抓它的全文，抓不到時改抓同一份的官方 Word（doc） */
+    const jobsOf=ags=>{const j=[];(ags||[]).forEach(a=>{
+      (a.處理後公報網址||[]).filter(u=>u.type==="parsed").forEach(u=>j.push({a,url:u.url}));
+    });return j;};
+    const _GS_CAP=8000;   // 命中段落上限，避免條件太寬把瀏覽器撐爆
+    /* 深掃：依月分批下載全文，每批先學機關字典再篩，只留命中的段落，記憶體不累積原始全文 */
+    /* 第一趟：下載全文、只留索引（名單／發言者／段數）。全文進 IndexedDB，記憶體不累積。 */
+    async function buildIndex(){
+      gsErr("");
+      if(!S.agendas.length){gsErr("請先掃描議程。");return;}
+      const jobs=jobsOf(S.agendas);
+      if(!jobs.length){gsErr("這個期間內沒有可用的文字檔（早年純影像公報只有 PDF，無文字層）。");return;}
+      const months=[...new Set(jobs.map(j=>_gsMonth(j.a)))].sort().reverse();
+      const btn=$("#gsIdxRun"),stop=$("#gsStop"),msg=$("#gsIdxMsg");
+      S.stop=false;S.index=[];S.result=null;
+      $("#gsOut").classList.remove("show");$("#gsOut").innerHTML="";
+      btn.disabled=true;btn.textContent="下載中…";stop.hidden=false;
+      let done=0,fails=0;const why=new Map(),big=[];
+      try{
+        for(const m of months){
+          if(S.stop)break;
+          const batch=jobs.filter(j=>_gsMonth(j.a)===m);
+          const got=await _gsPoolRun(batch,j=>_gsLoadJob(j),(d)=>{
+            msg.textContent=`下載 ${m}：${d}/${batch.length}　（全期進度 ${done+d}/${jobs.length}）`;
+          });
+          const ok=[];
+          got.forEach((j,k)=>{
+            if(j&&!j.__err){ok.push({agenda:batch[k].a,url:batch[k].used||batch[k].url,parsed:j});return;}
+            fails++;const w=String((j&&j.__err)||"無回應");why.set(w,(why.get(w)||0)+1);
+          });
+          /* 先讓這一批有名單的教會字典，再建索引，沒名單的場次才補得到 */
+          S.dict=gsLearnOrgs(ok.map(o=>o.parsed),S.dict);_gsSaveDict(S.dict);
+          ok.forEach(o=>S.index.push(Object.assign({agenda:o.agenda,url:o.url},gsIndexDoc(o.parsed,S.dict))));
+          done+=batch.length;
+          msg.textContent=`${m} 完成　（全期進度 ${done}/${jobs.length}）`;
+          renderPicker();
+          await new Promise(r=>setTimeout(r,0));
+        }
+        S.index.sort((a,b)=>_gsDate(b.agenda).localeCompare(_gsDate(a.agenda)));
+        renderPicker();
+        $("#gsPickCard").hidden=false;
+        const spk=new Set();S.index.forEach(d=>Object.keys(d.counts).forEach(x=>spk.add(x)));
+        msg.textContent=`${S.stop?"已停止":"完成"}：${done}/${jobs.length} 份，${S.index.length} 份解析成功，`
+          +`共 ${spk.size} 位發言者。`+(fails?`（${fails} 份抓取失敗，已略過）`:"");
+        if(fails)gsErr(`${fails} 份抓取失敗、已略過。原因：`
+          +[...why.entries()].sort((a,b)=>b[1]-a[1]).map(([w,n])=>`${w} ${n} 份`).join("、")
+          +"。\n成功的已存進本機快取，再按一次「開始下載」只會重抓失敗的那些。"
+          +"（HTTP 429 是對方限流，等幾分鐘再試；HTTP 404 是該份公報沒有產出文字檔，重試也沒用。）"
+          +(big.length?`\n略過的大檔（${big.length} 份）：\n`+big.join("\n"):""));
+        $("#gsPickCard").scrollIntoView({behavior:smooth(),block:"nearest"});
+      }catch(e){gsErr("下載失敗："+(e.message||e));}
+      finally{btn.disabled=false;btn.textContent="開始下載";stop.hidden=true;S.stop=false;}
+    }
+    /* 名單目錄：依機關分組列出所有發言者，機關判不出來的獨立一組，不會憑空消失 */
+    function renderPicker(){
+      const {groups,rosterLines}=gsBuildRoster(S.index);
+      S.rosterLines=rosterLines;
+      const q=words($("#gsFind")?$("#gsFind").value:"");
+      const nAll=groups.reduce((t,g)=>t+g.people.length,0);
+      $("#gsPickCount").textContent=nAll?`（${groups.length} 個分組／${nAll} 位發言者）`:"";
+      const hit=(g,p)=>!q.length||gsAnyHit(g.org+" "+p.speaker,q);
+      const html=groups.map((g,gi)=>{
+        const people=g.people.filter(p=>hit(g,p));
+        if(!people.length)return "";
+        const name=g.org||"（機關判不出來／立委、學者專家等）";
+        return `<div class="res-card" style="margin-top:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong>${xesc(name)}</strong>
+            <button type="button" class="addbtn" data-gsgrp="${gi}" style="width:auto;padding:7px 14px;min-height:36px">整組全選／全不選</button>
+          </div>
+          <div class="modes" style="flex-wrap:wrap;gap:8px;margin-top:6px">${
+            people.map(p=>`<label class="chk"><input type="checkbox" data-gsp value="${xesc(p.speaker)}"${S.picks.has(p.speaker)?" checked":""}> ${xesc(p.speaker)}<span class="meta">（${p.n} 段／${p.docs} 場）</span></label>`).join("")
+          }</div></div>`;
+      }).join("");
+      $("#gsPick").innerHTML=(html||'<span class="meta">沒有符合的發言者，換個關鍵字或清空搜尋。</span>')
+        +(rosterLines.length?`<details style="margin-top:10px"><summary class="meta" style="cursor:pointer">列席名單原文（${rosterLines.length} 行，供核對「有列席但沒發言」的人）</summary>
+          <div class="meta" style="margin-top:6px">${rosterLines.map(l=>xesc(l)).join("<br>")}</div></details>`:"");
+      bindPicker();
+    }
+    function bindPicker(){
+      $$("[data-gsp]").forEach(c=>c.addEventListener("change",()=>{
+        c.checked?S.picks.add(c.value):S.picks.delete(c.value);
+      }));
+      $$("[data-gsgrp]").forEach(b=>b.addEventListener("click",()=>{
+        const box=b.closest(".res-card").querySelectorAll("[data-gsp]");
+        const on=[...box].some(c=>!c.checked);
+        box.forEach(c=>{c.checked=on;on?S.picks.add(c.value):S.picks.delete(c.value);});
+      }));
+    }
+    /* 第二趟：有點名就只重讀「有被點名的人講過話」的那幾份，只填關鍵字就讀全部；都來自本機快取，不碰網路 */
+    async function runExtract(){
+      gsErr("");
+      if(!S.index.length){gsErr("請先下載並建立名單索引。");return;}
+      const kwW=words($("#gsKw").value),btn=$("#gsRun"),msg=$("#gsRunMsg");
+      if(!S.picks.size&&!kwW.length){gsErr("請至少點名一位發言者，或填發言內容關鍵字。");$("#gsKw").focus();return;}
+      const picks=S.picks.size?S.picks:null;
+      const need=picks?S.index.filter(d=>Object.keys(d.counts).some(sp=>picks.has(sp))):S.index.slice();
+      btn.disabled=true;btn.textContent="產生中…";
+      try{
+        const out=[];let i=0;
+        for(const d of need){
+          msg.textContent=`切分 ${++i}/${need.length} 份…`;
+          const parsed=await _gsParsed(d.url);
+          const sec=gsPickDoc({agenda:d.agenda,orgMap:d.orgMap,speeches:gsSplitSpeeches(parsed)},
+                              {picks,kwW});
+          if(sec)out.push(sec);
+          if(i%20===0)await new Promise(r=>setTimeout(r,0));
+        }
+        S.result=out;S.resultKw=kwW;renderOut();
+        const segs=out.reduce((t,x)=>t+x.items.length,0);
+        msg.textContent=`完成：${need.length} 份裡命中 ${out.length} 場／${segs} 段。`;
+      }catch(e){gsErr("產生節錄失敗："+(e.message||e));}
+      finally{btn.disabled=false;btn.textContent="產生節錄";}
+    }
+    const view=()=>S.result||[];
+    function renderOut(quiet){
+      const secs=view();
+      const nSeg=secs.reduce((t,s)=>t+s.items.length,0);
+      const nCh=secs.reduce((t,s)=>t+s.items.reduce((u,i)=>u+i.text.length,0),0);
+      const r=$("#gsOut");
+      r.innerHTML=`<div class="res-card">
+          <strong>四、節錄結果</strong> <span class="meta">（${secs.length} 場／${nSeg} 段／${nCh} 字）</span>
+          <div class="gsbar">
+            <button type="button" class="addbtn" id="gsDocx" style="min-height:38px">產生 Word 檔</button>
+            <button type="button" class="addbtn" id="gsCopy" style="min-height:38px">複製 Markdown</button>
+            <button type="button" class="addbtn" id="gsMd" style="min-height:38px">下載 .md</button>
+            <button type="button" class="addbtn" id="gsTxt" style="min-height:38px">下載 .txt</button>
+            <button type="button" class="addbtn" id="gsCsv" style="min-height:38px">下載 .csv</button>
+            <button type="button" class="addbtn" id="gsWipe" style="min-height:38px">清除本機快取</button>
+          </div>
+        </div>`+
+        (secs.length?secs.map(s=>`<div class="res-card">
+          <strong>${xesc(_gsDate(s.agenda))}</strong>　<span class="meta">${xesc(_gsCite(s.agenda))}
+            ${lyPpgUrl(s.agenda.公報網網址)?`　<a href="${xesc(s.agenda.公報網網址)}" target="_blank" rel="noopener">公報頁</a>`:""}
+            ${lyPpgUrl(s.agenda.公報完整PDF網址)?`　<a href="${xesc(s.agenda.公報完整PDF網址)}" target="_blank" rel="noopener">PDF</a>`:""}</span>
+          <div class="meta" style="margin:4px 0 8px">${xesc((s.agenda.案由||"").slice(0,90))}${(s.agenda.案由||"").length>90?"…":""}</div>
+          ${s.items.map(i=>`<p style="margin:0 0 8px${i.hit?"":";opacity:.6"}"><b>${xesc(i.speaker)}</b>${i.org?`<span class="meta">（${xesc(i.org)}）</span>`:""}：${gsMarkHits(i.text,S.resultKw)}</p>`).join("")}
+        </div>`).join(""):'<div class="res-card"><span class="meta">這批公報裡沒有符合的段落。換個或放寬關鍵字，或回上一步多點幾個人。</span></div>' );
+      r.classList.add("show");
+      bindExports();
+      if(!quiet)r.scrollIntoView({behavior:smooth(),block:"nearest"});
+    }
+    const stamp=()=>`${$("#gsFrom").value}_${$("#gsTo").value}`;
+    function toMd(){
+      return view().map(s=>
+        `## ${_gsDate(s.agenda)}　${s.agenda.案由||""}\n\n> ${_gsCite(s.agenda)}\n> ${s.agenda.公報網網址||""}\n\n`+
+        s.items.map(i=>`**${i.speaker}**${i.org?`（${i.org}）`:""}：${i.text.replace(/\n/g,"\n\n")}`).join("\n\n")
+      ).join("\n\n---\n\n");
+    }
+    function toTxt(){
+      return view().map(s=>`【${_gsDate(s.agenda)}　${_gsCite(s.agenda)}】\n`+
+        s.items.map(i=>`${i.speaker}：${i.text}`).join("\n")).join("\n\n");
+    }
+    function toCsv(){
+      const rows=[["會議日期","卷","期","冊","起頁","訖頁","案由","發言者","機關","段落","關鍵字命中","發言內容","公報連結"]];
+      view().forEach(s=>s.items.forEach(i=>rows.push([_gsDate(s.agenda),s.agenda.卷,s.agenda.期,s.agenda.冊別,
+        s.agenda.起始頁碼,s.agenda.結束頁碼,s.agenda.案由||"",i.speaker,i.org,i.section,i.hit?"Y":"",i.text,s.agenda.公報網網址||""])));
+      return "﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+    }
+    function toDocxBlocks(){
+      const blocks=[{type:"title",text:"立法院公報發言節錄"}];
+      blocks.push({type:"note",text:`（${$("#gsFrom").value} 至 ${$("#gsTo").value}`+
+        `　發言者：${[...S.picks].join("、")||"（未指定）"}`+
+        ($("#gsKw").value.trim()?`　關鍵字：${$("#gsKw").value.trim()}`:"")+"）"});
+      view().forEach(s=>{
+        blocks.push({type:"heading",text:`【${_gsDate(s.agenda)}　${_gsCite(s.agenda)}】`});
+        blocks.push({type:"para",text:s.agenda.案由||""});
+        s.items.forEach(i=>blocks.push({type:"para",
+          text:`${i.speaker}${i.org?`（${i.org}）`:""}：${i.text.replace(/\n/g,"　")}`}));
+      });
+      return blocks;
+    }
+    function saveText(name,text,mime){saveBlob(name,new Blob([text],{type:(mime||"text/plain")+";charset=utf-8"}));}
+    function bindExports(){
+      const flash=(el,t)=>{const o=el.textContent;el.textContent=t;setTimeout(()=>el.textContent=o,1500);};
+      const g=id=>$("#"+id);
+      if(!g("gsDocx"))return;   // 空結果時只有提示卡，沒有匯出列與晶片
+      g("gsDocx").addEventListener("click",()=>{
+        if(!view().length){gsErr("沒有可輸出的內容。");return;}
+        const bytes=buildGazetteDocx(toDocxBlocks());
+        gzDownload(`立院公報發言節錄_${stamp()}.docx`,bytes,
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      });
+      g("gsCopy").addEventListener("click",async e=>{
+        try{await navigator.clipboard.writeText(toMd());flash(e.target,"已複製 ✓");}
+        catch(err){gsErr("瀏覽器不允許複製，請改用「下載 .md」。");}
+      });
+      g("gsMd") .addEventListener("click",()=>saveText(`公報節錄_${stamp()}.md`,"﻿"+toMd(),"text/markdown"));
+      g("gsTxt").addEventListener("click",()=>saveText(`公報節錄_${stamp()}.txt`,"﻿"+toTxt()));
+      g("gsCsv").addEventListener("click",()=>saveText(`公報節錄_${stamp()}.csv`,toCsv(),"text/csv"));
+      g("gsWipe").addEventListener("click",async e=>{await _gsClear();flash(e.target,"已清除 ✓");});
+    }
+    $("#gsScan").addEventListener("click",scan);
+    $("#gsIdxRun").addEventListener("click",buildIndex);
+    $("#gsRun").addEventListener("click",runExtract);
+    $("#gsFind").addEventListener("input",()=>renderPicker());
+    $("#gsStop").addEventListener("click",()=>{S.stop=true;$("#gsStop").textContent="停止中…";
+      setTimeout(()=>$("#gsStop").textContent="停止",1500);});
+
+    /* ==================== 模式二：單份公報檔（原有行為，未更動） ==================== */
+    const err=(msg)=>{const b=$("#gzErr");
+      if(!msg){b.classList.remove("show");b.textContent="";return;}
+      b.textContent=msg;b.classList.add("show");b.scrollIntoView({behavior:"smooth",block:"nearest"});};
+    function renderMembers(){
+      const box=$("#gzMembers");box.innerHTML="";
+      if(!parsed.members.length){box.innerHTML='<span class="meta">未偵測到委員質詢段落（可能非質詢類公報，仍可用關鍵字摘錄）。</span>';return;}
+      parsed.members.forEach((lab,i)=>{
+        const id="gzm"+i;
+        const l=document.createElement("label");l.className="chk";
+        l.innerHTML=`<input type="checkbox" value="${xesc(lab)}" id="${id}"> ${xesc(gzMemberDisplay(lab))}`;
+        box.appendChild(l);
+      });
+    }
+    async function load(){
+      err("");$("#gzResult").classList.remove("show");$("#gzResult").innerHTML="";
+      const btn=$("#gzLoad");btn.disabled=true;btn.textContent="讀取中…";
+      try{
+        const file=$("#gzFile").files[0];
+        if(!file)throw new Error("請先選擇公報檔（.doc／.docx）。");
+        const text=await gzReadText(file.name,await file.arrayBuffer());
+        parsed=parseGazette(text);
+        renderMembers();
+        const hInfo=parsed.headerEnd>=0?"已定位開頭錨點":"⚠ 未找到「宣布法定人數」句，保留開頭將改為只放標題";
+        $("#gzInfo").textContent=`${parsed.title}｜偵測到 ${parsed.members.length} 位質詢委員｜${hInfo}`;
+        $("#gzPick").hidden=false;$("#gzPick").scrollIntoView({behavior:"smooth",block:"nearest"});
+      }catch(e){err(e.message||String(e));}
+      finally{btn.disabled=false;btn.textContent="讀取公報";}
+    }
+    function generate(){
+      err("");
+      if(!parsed){err("請先讀取公報。");return;}
+      const sel=[...$("#gzMembers").querySelectorAll("input:checked")].map(x=>x.value);
+      const kws=$("#gzKw").value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+      if(!sel.length&&!kws.length){err("至少勾一位委員或填一個關鍵字。");return;}
+      const keepHeader=$("#gzHeader").checked;
+      const blocks=[{type:'title',text:parsed.title}];
+      if(keepHeader&&parsed.headerEnd>=0){ for(let i=1;i<=parsed.headerEnd;i++)blocks.push({type:'para',text:parsed.paras[i]}); }
+      blocks.push({type:'note',text:'（以下為摘錄之委員質詢，含機關答詢）'});
+      const included=new Set();
+      // 依偵測順序輸出被勾選的委員
+      parsed.members.filter(m=>sel.includes(m)).forEach(lab=>{
+        const slot=parsed.slots.find(s=>s.member===lab);if(!slot)return;
+        blocks.push({type:'heading',text:`【${gzMemberDisplay(lab)}質詢】`});
+        slot.turns.forEach(t=>t.paras.forEach(p=>{blocks.push({type:'para',text:p});included.add(p);}));
+      });
+      if(kws.length){
+        const hits=gzKeywordTurns(parsed,kws,included);
+        if(hits.length){
+          blocks.push({type:'heading',text:`【關鍵字摘錄：${kws.join('、')}】`});
+          hits.forEach(t=>t.paras.forEach(p=>blocks.push({type:'para',text:p})));
+        }else if(!sel.length){err("關鍵字未命中任何發言。");return;}
+      }
+      const bytes=buildGazetteDocx(blocks);
+      const fname="立院公報質詢摘錄_"+(parsed.title.replace(/[\\/:*?"<>|]/g,"").slice(0,24)||"excerpt")+".docx";
+      gzDownload(fname,bytes,"application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      const r=$("#gzResult");r.innerHTML=`<div class="res-card">已產生 <strong>${xesc(fname)}</strong>（委員 ${sel.length} 位${kws.length?`＋關鍵字 ${kws.length} 組`:""}）。內容皆可在 Word 中校對編輯。</div>`;r.classList.add("show");r.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+    $("#gzLoad").addEventListener("click",load);
+    $("#gzGen").addEventListener("click",generate);
+    $("#gzAll").addEventListener("click",()=>{const cbs=[...$("#gzMembers").querySelectorAll("input")];const on=cbs.some(c=>!c.checked);cbs.forEach(c=>c.checked=on);});
+  }
+  return {mount(root){root.innerHTML=markup;wire(root);}};
+}
+
+  const host=$("#gzRoot");gazetteExcerptTool().mount(host);
+  if(window.claude){const sb=host.querySelector('[data-gmode="search"]'),fb=host.querySelector('[data-gmode="file"]');
+    const pane=host.querySelector('[data-gpane="search"]');pane.insertAdjacentHTML("afterbegin",`<div class="box" style="border-color:var(--wood)"><h2>在 Claude 裡無法依期間搜尋</h2><p>Claude 網站不允許頁面連到外部資料來源，所以這裡抓不到公報開放資料。請改開工具箱的 GitHub Pages 版；或在下方「單份公報檔」上傳從立法院議事網下載的 Word 檔來節錄。</p><p><a class="btn p" href="https://misforest.github.io/forest-tools/#ly-gazette-excerpt" target="_blank" rel="noopener">開啟可搜尋的版本 ↗</a></p></div>`);
+    [...pane.children].slice(1).forEach(el=>el.hidden=true);fb.click();}
+}
+
 /* ---------------- 直播分頁錄音機 ---------------- */
 {
   const inClaude=!!window.claude,fmt=s=>{s=s|0;return[s/3600|0,s%3600/60|0,s%60].map(x=>String(x).padStart(2,"0")).join(":");};
