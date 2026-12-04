@@ -1171,7 +1171,12 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 <!-- ============ 居家修繕教練 ============ -->
 <section class="view" id="v-home-fix" hidden><div class="wrap">
   <div class="crumb" style="margin-top:22px"><a href="#">工具總覽</a> ／ 生活・居家</div>
-  <iframe class="lifeframe" data-src="life/home-fix.html" data-auto="0" title="居家修繕教練" allow="clipboard-write" style="display:block;width:100%;border:0;height:max(560px,calc(100vh - 180px));border-radius:12px" loading="lazy"></iframe>
+  <div class="box" id="hfClaude" hidden style="border-color:var(--wood);margin-top:12px">
+    <h1 style="font-size:32px">居家修繕教練</h1>
+    <p>用 3D 模擬練習居家水電修繕：漏水、排水、燈座、插座、跳電與家電清洗。3D 引擎與模型無法放在 Claude 網站，請改開工具箱的 GitHub Pages 版。</p>
+    <p><a class="btn p" href="https://misforest.github.io/forest-tools/#home-fix" target="_blank" rel="noopener">開啟 3D 練習 ↗</a></p>
+  </div>
+  <iframe class="lifeframe" id="hfFrame" data-src="life/home-fix.html" data-auto="0" title="居家修繕教練" allow="clipboard-write" style="display:block;width:100%;border:0;height:max(560px,calc(100vh - 180px));border-radius:12px" loading="lazy"></iframe>
 </div></section>
 <!-- ============ 圖表工具 ============ -->
 <section class="view" id="v-diagram" hidden>
@@ -5455,7 +5460,7 @@ function gazetteExcerptTool(){
 }
 
 /* ---------------- 生活類工具（同源內嵌頁） ---------------- */
-if(window.claude){const f=document.getElementById("swFrame");if(f)f.remove();const n=document.getElementById("swClaude");if(n)n.hidden=false;}
+if(window.claude){[["swFrame","swClaude"],["hfFrame","hfClaude"]].forEach(([fi,ni])=>{const f=document.getElementById(fi);if(f)f.remove();const n=document.getElementById(ni);if(n)n.hidden=false;});}
 function lifeOpen(f){if(f.dataset.on)return;f.dataset.on="1";f.addEventListener("load",()=>{let w,d;try{w=f.contentWindow;d=f.contentDocument;}catch(e){return;}if(!d)return;
   const top=y=>{const r=f.getBoundingClientRect();window.scrollTo({top:Math.max(0,window.scrollY+r.top-90+(+y||0)),behavior:"auto"});};
   try{w.scrollTo=function(a,b){top(typeof a==="object"&&a?a.top:b);};w.scroll=w.scrollTo;w.Element.prototype.scrollIntoView=function(){const r=this.getBoundingClientRect();top(r.top);};}catch(e){}
