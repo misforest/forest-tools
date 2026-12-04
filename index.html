@@ -1165,10 +1165,20 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
   </div>
   <iframe class="lifeframe" id="swFrame" data-src="ocr/index.html" data-auto="1" title="掃描 PDF 轉 Word" style="display:block;width:100%;border:0;height:1100px" loading="lazy"></iframe>
 </div></section>
+<!-- ============ 擇日小工具 ============ -->
+<section class="view" id="v-good-day" hidden><div class="wrap">
+  <div class="crumb" style="margin-top:22px"><a href="#">工具總覽</a> ／ 生活・擇日</div>
+  <iframe class="lifeframe" data-src="life/good-day.html" data-auto="1" title="擇日小工具" allow="clipboard-write" style="display:block;width:100%;border:0;height:900px" loading="lazy"></iframe>
+</div></section>
 <!-- ============ 童軍繩結圖鑑 ============ -->
 <section class="view" id="v-knots" hidden><div class="wrap">
   <div class="crumb" style="margin-top:22px"><a href="#">工具總覽</a> ／ 生活・繩結</div>
   <iframe class="lifeframe" data-src="life/knots/index.html" data-auto="1" title="童軍繩結圖鑑" allow="clipboard-write" style="display:block;width:100%;border:0;height:900px" loading="lazy"></iframe>
+</div></section>
+<!-- ============ 文王卦占卜 ============ -->
+<section class="view" id="v-wen-wang" hidden><div class="wrap">
+  <div class="crumb" style="margin-top:22px"><a href="#">工具總覽</a> ／ 生活・占卜</div>
+  <iframe class="lifeframe" data-src="life/wen-wang.html" data-auto="1" title="文王卦占卜" allow="clipboard-write" style="display:block;width:100%;border:0;height:900px" loading="lazy"></iframe>
 </div></section>
 <!-- ============ 居家修繕教練 ============ -->
 <section class="view" id="v-home-fix" hidden><div class="wrap">
@@ -1954,14 +1964,14 @@ function batch(text,incl,way){
 }
 
 /* ---------------- 路由與分頁 ---------------- */
-const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","scan-to-word","ly-bill-downloader","ly-gazette-excerpt","tab-recorder","knots","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
+const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","scan-to-word","ly-bill-downloader","ly-gazette-excerpt","tab-recorder","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
 
 /* ---------------- 選單：依這台裝置的使用次數排序（紀錄只存在本機瀏覽器） ---------------- */
 const MENU_N=10,MENU_KEY="forestMenuUse",MENU_DEF=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","lottery","interview-timer","qrcode"];
 const MENU_SHORT={"date-span":"日期期間計算","avg-pay":"均俸（薪）試算","year-end-bonus":"年終工作獎金","pension":"退休金試算","leave":"休假・國旅卡","nhi":"健保・勞保","af":"AF比對",
   "lottery":"彩球抽籤","interview-timer":"面試計時器","qrcode":"QR Code","ly-bill-downloader":"提案下載器","compare-table":"條文對照表","proposal-merge":"彙整各次提案",
   "tab-recorder":"直播錄音機","ly-gazette-excerpt":"公報節錄","opinion-history":"研析意見對照","draft-opinion":"草案意見表","decision-split":"決定書切案",
-  "scan-to-word":"掃描轉 Word","pdf-cut":"PDF 切檔壓縮","diagram":"圖表工具","knots":"童軍繩結","home-fix":"居家修繕"};
+  "scan-to-word":"掃描轉 Word","pdf-cut":"PDF 切檔壓縮","diagram":"圖表工具","good-day":"擇日","knots":"童軍繩結","wen-wang":"文王卦","home-fix":"居家修繕"};
 const menuIds=()=>TOOLS.map(t=>t[1].replace(/^#/,"")).filter(id=>MENU_SHORT[id]);
 function menuUse(){try{const o=JSON.parse(localStorage.getItem(MENU_KEY)||"{}");return o&&typeof o==="object"?o:{};}catch(e){return{};}}
 function menuCount(r){if(!r||!MENU_SHORT[r])return;const u=menuUse(),x=u[r]||{n:0,t:0};x.n=(+x.n||0)+1;x.t=Date.now();u[r]=x;try{localStorage.setItem(MENU_KEY,JSON.stringify(u));}catch(e){}}
@@ -2011,10 +2021,12 @@ const TOOLS=[
 ["快速計算退休金（僅供參考）","#pension",["給與"],"舊制／新制年資與基數內涵算一次退、月退或兼領；另有「兩個時間點比較」看誰先多領、何時追平；含起支條件、公保優存、替代率上限與法條依據。",["給與","退休"],1],
 ["休假・國旅卡試算","#leave",["給與"],"由到職日逐年算休假日數與國旅卡補助額度；含實務訓練期間、教師兼行政（學年度）、轉（再）任重算、留停回職復薪、保留分配與各假別速查。",["休假","國旅卡"],1],
 ["健保・勞保級距調整及保費計算","#nhi",["給與"],"匯入調薪前後薪資 CSV／Excel，找出需調整級距的人與申報期限，列出自付與機關負擔額並匯出 Excel。",["健保","勞保","勞退"],1],
+["擇日小工具","#good-day",["生活","占卜","日期"],"依通書宜忌、生肖沖合與正五行，在指定區間挑交車、簽約、入宅等日子並列出吉時。",["擇日","農民曆"],1],
 ["童軍繩結圖鑑","#knots",["生活"],"生活常用繩結介紹。",["繩結"],1],
+["文王卦占卜","#wen-wang",["生活","占卜"],"文王卦擲幣起卦，自動排盤並依《增刪卜易》規則判讀，給出總結、應期與建議。",["六爻","文王卦"],1],
 ["居家修繕教練","#home-fix",["生活"],"用 3D 模擬練習居家水電修繕：漏水、排水、燈座、插座、跳電與家電清洗。",["居家","水電","3D"],1]
 ];
-const CATS=["全部","立法/法制","會議","保障","給與","轉檔","圖表","抽籤","任免","日期","生活"];
+const CATS=["全部","立法/法制","會議","保障","給與","轉檔","圖表","抽籤","任免","日期","生活","占卜"];
 let cat="全部",q="";
 $("#cats").innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("")+`<input class="search" id="q" type="search" placeholder="搜尋工具名稱或說明" aria-label="搜尋工具">`;
 function cards(){
