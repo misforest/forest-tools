@@ -23,6 +23,7 @@
 | `cmaps.json` | PDF 中日韓字碼對照表（pdf.js CMap，用到才載入） |
 | `dd/`、`data/diagrams.json` | 圖表工具程式與範本 |
 | `ocr/` | 掃描 PDF 轉 Word（含 Tesseract、PaddleOCR 模型，約 50 MB；`ocr/vendor/README.md` 有各元件版本與授權） |
+| `assets/` | 本署署徽（`forest-emblem.png` 原圖、`favicon-64.png`、`apple-touch-180.png`）；頁面內使用的是內嵌版本 |
 | `life/` | 繩結、居家修繕；擇日、文王卦（已隱藏）（含 three.js 與 3D 模型） |
 
 上方主選單依使用者在自己裝置上開啟各工具的次數排序，紀錄只存在該瀏覽器的 localStorage（`forestMenuUse`），頁尾可重設。
@@ -36,6 +37,10 @@
 - 文字辨識：[Tesseract.js](https://tesseract.projectnaptha.com/) 5.1.1 與 tessdata（Apache-2.0）、[ONNX Runtime Web](https://onnxruntime.ai/)（MIT）、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) 辨識模型（Apache-2.0）、[fflate](https://github.com/101arrowz/fflate)（MIT）
 - [three.js](https://threejs.org/)（MIT）、[rough.js](https://roughjs.com/)（MIT）
 - CDN 載入：[pdf.js](https://mozilla.github.io/pdf.js/)（Apache-2.0，CMap 檔亦取自 pdf.js 發行版）、[pdf-lib](https://pdf-lib.js.org/)（MIT）、[JSZip](https://stuk.github.io/jszip/)（MIT/GPLv3）、[SheetJS](https://sheetjs.com/)（Apache-2.0）、[jsPDF](https://github.com/parallax/jsPDF)（MIT）、[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT）
+
+## 署徽
+
+署徽取自[本署署徽介紹頁](https://www.forest.gov.tw/0004551)，版權屬農業部林業及自然保育署。
 
 ## 免責
 
