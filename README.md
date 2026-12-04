@@ -13,7 +13,7 @@
 - **立法・提案**：立法院提案下載器（需在 GitHub Pages 版使用，資料來自 v2.ly.govapi.tw；Word 以立法院原始檔名下載，建議檔名見索引 CSV）
 - **立法・公報**：公報發言節錄器（依期間搜尋需在 GitHub Pages 版使用，資料來自 ly.govapi.tw；單份公報 .doc／.docx 兩版皆可）
 - **會議**：直播分頁錄音機（錄音需在 GitHub Pages 版以電腦版 Chrome／Edge 開啟；含 .webm 轉 .mp4）
-- **其他**：彩球抽籤（個資遮罩）、面試計時器、擇日小工具、童軍繩結圖鑑、文王卦占卜、居家修繕教練
+- **其他**：彩球抽籤（個資遮罩）、面試計時器、童軍繩結圖鑑、居家修繕教練（擇日小工具、文王卦占卜已隱藏，檔案仍在 life/）
 
 ## 檔案結構
 
@@ -23,7 +23,9 @@
 | `cmaps.json` | PDF 中日韓字碼對照表（pdf.js CMap，用到才載入） |
 | `dd/`、`data/diagrams.json` | 圖表工具程式與範本 |
 | `ocr/` | 掃描 PDF 轉 Word（含 Tesseract、PaddleOCR 模型，約 50 MB；`ocr/vendor/README.md` 有各元件版本與授權） |
-| `life/` | 擇日、文王卦、繩結、居家修繕（含 three.js 與 3D 模型） |
+| `life/` | 繩結、居家修繕；擇日、文王卦（已隱藏）（含 three.js 與 3D 模型） |
+
+上方主選單依使用者在自己裝置上開啟各工具的次數排序，紀錄只存在該瀏覽器的 localStorage（`forestMenuUse`），頁尾可重設。
 
 純靜態網站，不需建置；用任何靜態主機（或 GitHub Pages）開啟 `index.html` 即可。
 
