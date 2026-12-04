@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雙語即時字幕 Chrome 版 v7</title>
+<style>
+:root{--fs:24px;--bg:#0c1d15;--zone:#14291e;--line:#244232;--ink:#eef4ef;--mute:#a3b8aa;--acc:#8fd3a6;--cob:#1f6b43;--live:#e5243b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header{background:var(--cob);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:0 auto 0 0}
+button,select{font:600 15px inherit;font-family:inherit;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;cursor:pointer}
+select option{color:#000}
+button:focus-visible,textarea:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+button.sel{background:#fff;color:var(--cob)}
+#mic{background:#fff;color:var(--cob);min-width:120px}
+#mic.on{background:var(--live);border-color:var(--live);color:#fff}
+.lv{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff6;margin-right:4px}
+.on .lv{background:#fff;animation:p 1.2s infinite}@keyframes p{50%{opacity:.3}}
+main{padding:14px 16px 140px;max-width:1240px;margin:0 auto}
+.note{color:var(--mute);font-size:13px;margin:6px 0}
+#msg{color:#ffd54a;font-size:14px;min-height:1em}
+details{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details label{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+textarea{width:100%;font:15px inherit;font-family:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:70px;resize:vertical}
+.seg{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);gap:4px 18px;padding:12px;border-radius:10px;background:var(--zone);border:1px solid var(--line);margin-bottom:10px}
+.t{font-size:13px;color:var(--mute);padding-top:5px}
+.o,.x{font-size:var(--fs);line-height:1.45}
+.x{color:var(--acc);font-weight:500}
+.x.w{color:var(--mute);font-size:15px;font-weight:400}
+.v-zh .seg,.v-src .seg{grid-template-columns:70px minmax(0,1fr)}
+.v-zh .seg.en .o,.v-zh .seg.zh .x,.v-src .x{display:none}
+.meter{display:inline-block;vertical-align:middle;width:90px;height:10px;border-radius:5px;background:#ffffff33;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#7CFC9A;transition:width .1s}
+#mlab{font-size:12px;opacity:.85}
+.x.lv2{opacity:.75}
+#stat{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}
+#stat b{font-weight:600}.ok{color:#7CFC9A}.bad{color:#ffb020}
+#langbig{font-size:15px;padding:2px 10px;border-radius:6px;background:#ffd54a;color:#000;font-weight:700}
+#ptr{font-size:var(--fs);color:var(--acc);opacity:.7;padding:0 12px 8px 15px;display:none}
+.on #ptr{display:block}
+#partial{font-size:var(--fs);color:var(--mute);border-left:3px solid var(--live);padding:8px 12px;min-height:1.6em;display:none}
+.on #partial{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.bar button{background:var(--cob);border-color:var(--cob)}
+.empty{color:var(--mute);text-align:center;padding:50px 10px;border:2px dashed var(--line);border-radius:12px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:8px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(max-width:700px){.seg,.v-zh .seg,.v-src .seg{grid-template-columns:1fr}h1{width:100%}:root{--fs:20px}}
+</style>
+</head>
+<body>
+<header id="hd">
+  <h1>雙語即時字幕 <small style="font-weight:400;opacity:.8">Chrome 版</small></h1>
+  <span style="font-size:14px">講者：</span>
+  <button id="lzh" title="快捷鍵 Z">中文</button>
+  <button id="len" title="快捷鍵 E">English</button>
+  <button id="lmix" title="快捷鍵 M：以中文辨識，可接住夾雜的英文詞，逐句自動判斷翻譯方向">中英混講</button>
+  <button id="lauto" title="快捷鍵 A：偵測到辨識信心偏低時自動換語言">自動切換</button>
+  <select id="view" aria-label="顯示方式"><option value="">原文＋譯文</option><option value="zh">只看中文</option><option value="src">只看原文</option></select>
+  <button id="dn">A−</button><button id="up">A＋</button>
+  <button id="mic"><span class="lv"></span>開始收音</button>
+</header>
+<main id="mn">
+  <p class="note">第一次使用請允許麥克風（同一網站只需允許一次）。語言模式：中文 Z、English E、中英混講 M、自動切換 A；空白鍵＝開始／停止。翻譯用 Chrome 內建翻譯。</p>
+  <p class="note" id="fileWarn" style="color:#ffb020;display:none"></p>
+  <div id="stat"><span>辨識語言：<span id="langbig">中文</span></span><span>翻譯模型：<b id="sTr">尚未載入</b></span><span>最後收到文字：<b id="sLast">—</b></span>
+  <span>收音音量：<span class="meter"><i id="lvl"></i></span> <b id="sLvl">—</b></span>
+  <span>辨識狀態：<b id="sRec">待命</b></span></div>
+  <p id="msg"></p>
+  <details id="setbox">
+    <summary>講者背景、關鍵字與修正表（填了會更準）</summary>
+    <label for="ctx">講者與議題背景（會一起放進「複製給 Claude 精譯」）</label>
+    <textarea id="ctx" placeholder="例：講者為澳洲政府資安主管，講題 AI 時代的資安治理。關鍵字：Cloud Security Alliance、Patch Tuesday、attack surface、agentic AI"></textarea>
+    <label for="fixen">英文誤聽修正（每行「聽錯=正確」，翻譯前自動替換）</label>
+    <textarea id="fixen" style="min-height:120px"></textarea>
+    <label for="fixcn">中文誤聽修正（中文講者，每行「聽錯=正確」，辨識後自動替換）</label>
+    <textarea id="fixcn" style="min-height:100px"></textarea>
+    <label for="fixzh">中文譯詞修正（每行「錯誤譯詞=正確譯詞」，翻譯後自動替換）</label>
+    <textarea id="fixzh" style="min-height:120px"></textarea>
+    <div class="bar"><button id="reset">還原預設修正表</button></div>
+  </details>
+  <div id="feed"></div>
+  <div id="partial"></div>
+  <div id="ptr"></div>
+  <div class="bar">
+    <button id="claude">複製給 Claude 精譯（新內容）</button>
+    <button id="copy">複製全部逐字稿</button>
+    <button id="clr">清除</button>
+  </div>
+  <p class="note">「複製給 Claude 精譯」會複製含指示的完整內容，直接貼到 Claude 對話（或雙語字幕網頁的「匯入逐字稿並精譯」）就能得到修正誤聽、整理成段落的完整中譯。每次只複製上次之後的新內容。</p>
+</main>
+<div id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const DEF_EN=`cheap information security=chief information security
+cheap security officer=chief security officer
+partying our environment=patching our environment
+partying=patching
+hard now environment=harden our environment
+expose the tax service=reduce the attack surface
+tax service=attack surface
+attack service=attack surface
+past Tuesday=Patch Tuesday
+patch Tuesday=Patch Tuesday
+Cloud security line=Cloud Security Alliance
+cloud security lines=Cloud Security Alliance
+put agency to defense=put AI agents to defense
+agentic I=agentic AI
+asset registered=asset register
+in appropriately protected=appropriately protected
+inappropriately protected=appropriately protected
+zero trusts=zero trust
+see so=CISO
+sea so=CISO
+large language models=large language models
+`;
+const DEF_CN=`自安=資安
+知安=資安
+資安員=資安院
+臨保署=林保署
+林寶署=林保署
+數發布=數發部
+零信認=零信任
+生成是=生成式
+大型語言磨型=大型語言模型
+資通安全管理發=資通安全管理法
+`;
+const DEF_ZH=`安全程式=資安計畫
+安全計劃=資安計畫
+安全計畫=資安計畫
+控制景觀=整體控制措施
+攻擊面積=攻擊面
+補丁=修補程式
+互聯網=網際網路
+網絡=網路
+信息安全=資訊安全
+信息=資訊
+軟件=軟體
+數據分類=資料分級
+數據=資料
+人工智能=人工智慧
+特工=AI 代理
+硬化=強化
+服務器=伺服器
+用戶=使用者
+默認=預設
+質量=品質
+首席信息安全官=資安長
+首席資訊安全官=資安長
+`;
+const FILLER=/\b(you know|I mean|kind of|sort of|like I said|um+|uh+)\b[,]?\s*/gi;
+let mode=(()=>{try{return localStorage.getItem('c3-mode')||'zh'}catch(e){return 'zh'}})();
+let lang=mode==='en'?'en-US':'zh-TW',lowConf=0,rec=null,on=false,fs=24,segs=[],cur=null,ft=null,sent=0;
+const tr={};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const msg=t=>$('msg').textContent=t;
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1800)};
+const hhmm=d=>new Date(d).toLocaleTimeString('zh-TW',{hour12:false});
+const parse=txt=>txt.split('\n').map(l=>l.split('=')).filter(p=>p.length===2&&p[0].trim()).map(([a,b])=>[a.trim(),b.trim()]);
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let FE=[],FZ=[],FC=[];
+function loadFix(){FE=parse($('fixen').value).map(([a,b])=>[new RegExp(esc(a),'gi'),b]);FZ=parse($('fixzh').value).map(([a,b])=>[new RegExp(esc(a),'g'),b]);FC=parse($('fixcn').value).map(([a,b])=>[new RegExp(esc(a),'g'),b])}
+
+$('ctx').value=ls.get('c3-ctx','');
+$('fixen').value=ls.get('c3-fe',DEF_EN);
+$('fixzh').value=ls.get('c3-fz',DEF_ZH);
+$('fixcn').value=ls.get('c3-fc',DEF_CN);
+loadFix();
+const KEY={ctx:'c3-ctx',fixen:'c3-fe',fixzh:'c3-fz',fixcn:'c3-fc'};
+['ctx','fixen','fixzh','fixcn'].forEach(id=>$(id).addEventListener('input',()=>{ls.set(KEY[id],$(id).value);loadFix()}));
+$('reset').onclick=()=>{$('fixen').value=DEF_EN;$('fixzh').value=DEF_ZH;$('fixcn').value=DEF_CN;ls.set('c3-fe',DEF_EN);ls.set('c3-fz',DEF_ZH);ls.set('c3-fc',DEF_CN);loadFix();toast('已還原預設')};
+try{segs=JSON.parse(ls.get('c3-segs','[]'));sent=+ls.get('c3-sent','0')}catch(e){segs=[]}
+const save=()=>{ls.set('c3-segs',JSON.stringify(segs.slice(-1500).map(({t,at,text,tr,zh})=>({t,at,text,tr,zh}))));ls.set('c3-sent',sent)};
+
+if(!SR)msg('此瀏覽器不支援語音辨識，請用電腦版 Chrome 或 Edge 開啟。');
+
+const trP={};
+function sTr(t,ok){const e=$('sTr');e.textContent=t;e.className=ok?'ok':'bad'}
+function getTr(src,tgt){
+  const k=src+'>'+tgt;
+  if(tr[k])return Promise.resolve(tr[k]);
+  if(trP[k])return trP[k];
+  if(!('Translator' in self)){sTr('此 Chrome 不支援（請更新）',false);return Promise.resolve(null)}
+  trP[k]=(async()=>{
+    try{
+      const av=await Translator.availability({sourceLanguage:src,targetLanguage:tgt});
+      if(av==='unavailable'){sTr('此電腦不支援 '+src+'→'+tgt,false);return null}
+      sTr(av==='available'?'載入中…':'下載中…',false);
+      const t=await Translator.create({sourceLanguage:src,targetLanguage:tgt,monitor(m){m.addEventListener('downloadprogress',e=>sTr('下載中 '+Math.round(e.loaded*100)+'%',false))}});
+      tr[k]=t;sTr('就緒（'+(src==='en'?'英→中':'中→英')+'）',true);return t;
+    }catch(e){sTr('載入失敗：請再按一次「開始收音」',false);return null}
+    finally{delete trP[k]}
+  })();
+  return trP[k];
+}
+// One translation at a time; finished sentences jump the queue, live drafts never pile up.
+const Q=[];let qBusy=false;
+function enqueue(job){
+  if(job.kind!=='final'){for(let i=Q.length-1;i>=0;i--)if(Q[i].kind===job.kind&&Q[i].s===job.s)Q.splice(i,1)}
+  if(job.kind==='final')Q.unshift(job);else Q.push(job);
+  pump();
+}
+async function pump(){
+  if(qBusy)return;qBusy=true;
+  while(Q.length){
+    const j=Q.shift();
+    const T=tr[j.src+'>'+j.tgt]||await getTr(j.src,j.tgt);
+    if(!T){j.fail&&j.fail();continue}
+    try{j.done(await T.translate(j.text))}catch(e){j.fail&&j.fail()}
+  }
+  qBusy=false;
+}
+function el(s){
+  const d=document.createElement('div');d.className='seg '+(s.zh?'zh':'en');
+  const t=document.createElement('div');t.className='t';t.textContent=s.t;
+  const o=document.createElement('div');o.className='o';o.textContent=s.text;
+  const x=document.createElement('div');x.className='x'+(s.tr?'':' w');x.textContent=s.tr||'（聆聽中…）';
+  d.append(t,o,x);s.o=o;s.x=x;return d;
+}
+function render(){
+  $('feed').textContent='';
+  if(!segs.length){$('feed').innerHTML='<div class="empty">按「開始收音」，允許麥克風後字幕會出現在這裡。</div>';return}
+  segs.forEach(s=>$('feed').append(el(s)));
+}
+const nearBottom=()=>innerHeight+scrollY>=document.body.scrollHeight-260;
+const zhText=t=>{const c=(t.match(/[\u3400-\u9fff]/g)||[]).length,l=(t.match(/[A-Za-z]/g)||[]).length;return c>0&&c*2>=l/3};
+function clean(text,zh){
+  if(zh){let t=text.replace(/\s+/g,'');FC.forEach(([a,b])=>t=t.replace(a,b));return t}
+  let t=text.replace(FILLER,'').replace(/\b(\w+)( \1\b)+/gi,'$1');
+  FE.forEach(([a,b])=>t=t.replace(a,b));
+  return t.replace(/\s{2,}/g,' ').trim();
+}
+function add(text){
+  text=text.trim();if(!text)return;
+  const zh=(mode==='mix'||mode==='auto')?zhText(text):lang==='zh-TW';const stick=nearBottom();
+  if(cur&&cur.zh!==zh)flush();
+  if(!segs.length)$('feed').textContent='';
+  if(!cur){cur={t:hhmm(Date.now()),at:Date.now(),text:'',tr:'',zh};segs.push(cur);$('feed').append(el(cur))}
+  if(zh)text=clean(text,true);
+  cur.text+=(cur.text&&!zh?' ':(cur.text?'，':''))+text;cur.o.textContent=cur.text;
+  liveTr(cur);
+  if(stick)scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+  const len=zh?cur.text.length:cur.text.split(/\s+/).length;
+  clearTimeout(ft);
+  if(len>=(zh?70:40))flush();else ft=setTimeout(flush,zh?1800:2500);
+}
+// Instant draft translation of the sentence being built, refined again on flush.
+let lt=null;
+function liveTr(s){
+  clearTimeout(lt);
+  lt=setTimeout(()=>{if(s.tr)return;enqueue({kind:'live',s,src:s.zh?'zh-Hant':'en',tgt:s.zh?'en':'zh-Hant',text:clean(s.text,s.zh),
+    done:o=>{if(!s.tr){s.x.textContent=post(o,s.zh);s.x.classList.remove('w');s.x.classList.add('lv2')}}})},150);
+}
+function post(out,zh){if(!zh){out=out.replace(/你知道[，,]?/g,'');FZ.forEach(([a,b])=>out=out.replace(a,b))}return out}
+// Live translation of interim words, at most about once a second and only when nothing else waits.
+let pT=0;
+function partialTr(text){
+  const now=Date.now();if(now-pT<1000||Q.length)return;pT=now;
+  const zh=mode==='mix'||mode==='auto'?zhText(text):lang==='zh-TW';
+  enqueue({kind:'partial',s:null,src:zh?'zh-Hant':'en',tgt:zh?'en':'zh-Hant',text:clean(text,zh),done:o=>{if($('partial').textContent)$('ptr').textContent=post(o,zh)}});
+}
+async function flush(){
+  clearTimeout(ft);const s=cur;cur=null;if(!s)return;
+  const src=clean(s.text,s.zh);
+  if(!s.zh&&src!==s.text){s.text=src;s.o.textContent=src}
+  if(!s.x.textContent||s.x.classList.contains('w'))s.x.textContent='翻譯中…';
+  enqueue({kind:'final',s,src:s.zh?'zh-Hant':'en',tgt:s.zh?'en':'zh-Hant',text:src,
+    done:o=>{s.tr=post(o,s.zh);s.x.textContent=s.tr;s.x.classList.remove('w','lv2');save()},
+    fail:()=>{if(!s.tr){s.x.textContent='（翻譯暫不可用，原文已保留）';s.x.classList.add('w')}save()}});
+}
+const ERR={'no-speech':'沒聽到語音（聲音太小？）','audio-capture':'抓不到麥克風','network':'網路中斷','aborted':'被中斷','not-allowed':'麥克風權限被拒','service-not-allowed':'辨識服務被拒'};
+let alive=0,restarts=0,lastErr='';
+function sRec(t,ok){const e=$('sRec');e.textContent=t;e.className=ok?'ok':'bad'}
+// Always build a fresh recognizer: Chrome's continuous session can freeze silently, and reusing it keeps it frozen.
+function startRec(){
+  if(rec){rec.onresult=rec.onerror=rec.onend=null;try{rec.abort()}catch(e){}}
+  const r=new SR();rec=r;r.lang=lang;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  r.onstart=()=>{alive=Date.now();sRec('收音中'+(restarts?'（已自動重連 '+restarts+' 次）':''),true)};
+  r.onresult=e=>{if(r!==rec)return;lastHeard=alive=Date.now();let p='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal){add(x[0].transcript);autoCheck(x[0])}else p+=x[0].transcript}$('partial').textContent=p;if(p){partialTr(p)}else $('ptr').textContent=''};
+  r.onerror=e=>{if(r!==rec)return;lastErr=e.error;
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){msg('麥克風權限被拒絕：點網址列左側圖示，允許麥克風後再按開始。');on=false;ui();sRec(ERR[e.error],false);return}
+    sRec(ERR[e.error]||e.error,false)};
+  r.onend=()=>{if(r!==rec||!on)return;
+    // A committed-but-untranslated partial would be lost: keep it.
+    const p=$('partial').textContent.trim();if(p){add(p);$('partial').textContent='';$('ptr').textContent=''}
+    restarts++;setTimeout(()=>{if(on&&r===rec)startRec()},lastErr==='network'?1000:120);lastErr=''};
+  alive=Date.now();
+  try{r.start()}catch(e){sRec('啟動失敗，重試中',false)}
+}
+function start(){
+  if(!SR)return;
+  on=true;restarts=0;ui();msg('');startRec();
+  getTr('en','zh-Hant');getTr('zh-Hant','en');
+  meter();
+}
+// Watchdog: no results for 8 s while sound is coming in (or 15 s regardless) means the session froze.
+let loud=0;
+setInterval(()=>{
+  if(!on||!rec)return;
+  const idle=Date.now()-alive;
+  if((idle>8000&&Date.now()-loud<3000)||idle>15000){
+    const p=$('partial').textContent.trim();if(p){add(p);$('partial').textContent=''}
+    restarts++;sRec('辨識卡住，自動重連…',false);startRec();
+  }
+},1000);
+let actx=null;
+async function meter(){
+  if(actx)return;
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+    actx=new AudioContext();const an=actx.createAnalyser();an.fftSize=1024;actx.createMediaStreamSource(st).connect(an);
+    const buf=new Uint8Array(an.fftSize);let lastUi=0;
+    const tick=()=>{an.getByteTimeDomainData(buf);let sum=0;for(const v of buf){const d=v-128;sum+=d*d}
+      const rms=Math.sqrt(sum/buf.length);const pct=Math.min(100,rms*4);
+      if(pct>8)loud=Date.now();
+      const now=Date.now();if(now-lastUi>120){lastUi=now;
+        $('lvl').style.width=pct+'%';$('lvl').style.background=pct<8?'#ffb020':'#7CFC9A';
+        const e=$('sLvl');e.textContent=!on?'—':pct<3?'幾乎沒聲音':pct<8?'偏小':'正常';e.className=pct<8?'bad':'ok'}
+      requestAnimationFrame(tick)};tick();
+  }catch(e){$('sLvl').textContent='無法讀取'}
+}
+let lastHeard=0;
+// Auto mode: two low-confidence sentences in a row usually means the speaker changed language.
+function autoCheck(a){
+  if(mode!=='auto'||!a||!a.confidence)return;
+  lowConf=a.confidence<0.6?lowConf+1:0;
+  if(lowConf>=2){lowConf=0;lang=lang==='zh-TW'?'en-US':'zh-TW';showLang();toast('偵測到語言改變，切換為'+(lang==='zh-TW'?'中文':'English'));restart()}
+}
+function restart(){flush();if(on){startRec()}}
+// Chinese recognition sometimes never marks words final; nudge it to commit after a pause.
+setInterval(()=>{const el=$('sLast');if(!lastHeard){el.textContent='—';return}const d=Math.round((Date.now()-lastHeard)/1000);el.textContent=d<2?'剛剛':d+' 秒前';el.className=on&&d>10?'bad':'ok'},1000);
+function stop(){on=false;sRec('待命',true);if(rec){try{rec.stop()}catch(e){}}flush();ui();$('partial').textContent='';$('ptr').textContent=''}
+
+function ui(){$('mic').classList.toggle('on',on);$('mn').classList.toggle('on',on);$('hd').classList.toggle('on',on);$('mic').innerHTML='<span class="lv"></span>'+(on?'停止':'開始收音')}
+const MODES={zh:'中文',en:'English',mix:'中英混講',auto:'自動切換'};
+function showLang(){$('langbig').textContent=MODES[mode]+(mode==='auto'?'（目前'+(lang==='zh-TW'?'中文':'English')+'）':'');['zh','en','mix','auto'].forEach(m=>$('l'+m).classList.toggle('sel',m===mode))}
+function setMode(m){mode=m;try{localStorage.setItem('c3-mode',m)}catch(e){}const nl=m==='en'?'en-US':'zh-TW';const changed=nl!==lang||m==='auto';lang=nl;lowConf=0;showLang();toast('語言模式：'+MODES[m]);if(changed)restart();else flush()}
+$('mic').onclick=()=>on?stop():start();
+$('lzh').onclick=()=>setMode('zh');
+$('len').onclick=()=>setMode('en');
+$('lmix').onclick=()=>setMode('mix');
+$('lauto').onclick=()=>setMode('auto');
+const setFs=()=>document.documentElement.style.setProperty('--fs',fs+'px');
+$('up').onclick=()=>{fs=Math.min(44,fs+2);setFs()};
+$('dn').onclick=()=>{fs=Math.max(14,fs-2);setFs()};
+$('view').onchange=e=>{$('feed').className=e.target.value?'v-'+e.target.value:''};
+const fmt=list=>list.map(s=>`[${s.t}] ${s.text}`).join('\n');
+$('copy').onclick=()=>{flush();navigator.clipboard.writeText(segs.map(s=>`[${s.t}] ${s.text}\n    → ${s.tr||''}`).join('\n')).then(()=>toast('已複製 '+segs.length+' 段')).catch(()=>toast('複製失敗'))};
+$('claude').onclick=()=>{
+  flush();
+  const batch=segs.slice(sent);
+  if(!batch.length){toast('沒有新的內容');return}
+  const ctx=$('ctx').value.trim();
+  const text=`請把以下國際研討會即時語音辨識逐字稿精譯成繁體中文（臺灣用語）：接回被切斷的句子、依資安／AI 領域常識修正誤聽、刪除口語贅詞但不漏任何實質內容與列舉，整理成有時間標記的段落；專有名詞首次出現用「中文（English）」；無法判斷處標【？原音：xxx】；最後列出主要的辨識修正。
+講者與議題背景：${ctx||'（未提供）'}
+
+${fmt(batch)}`;
+  navigator.clipboard.writeText(text).then(()=>{sent=segs.length;save();toast('已複製 '+batch.length+' 段，貼到 Claude 即可')}).catch(()=>toast('複製失敗'));
+};
+let arm=false;
+$('clr').onclick=e=>{if(!arm){arm=true;e.target.textContent='確定清除？再按一次';setTimeout(()=>{arm=false;e.target.textContent='清除'},3000);return}segs=[];sent=0;cur=null;save();render();arm=false;e.target.textContent='清除'};
+addEventListener('keydown',e=>{if(/TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='z')setMode('zh');else if(k==='e')setMode('en');else if(k==='m')setMode('mix');else if(k==='a')setMode('auto');else if(e.code==='Space'){e.preventDefault();on?stop():start()}});
+render();
+showLang();{const w=$('fileWarn');
+if(location.protocol==='file:'){w.textContent='目前是直接開啟檔案（file://），Chrome 每次重新收音都可能詢問麥克風權限。請改用網站網址（https://）開啟。';w.style.display='block'}
+else if(!window.isSecureContext){w.textContent='此網址不是 HTTPS，瀏覽器會封鎖麥克風與內建翻譯。請改用 https:// 網址開啟。';w.style.display='block'}
+else if(window.top!==window.self&&!(()=>{try{const p=document.permissionsPolicy||document.featurePolicy;return p&&p.allowsFeature('microphone')}catch(e){return false}})()){w.textContent='此頁面被嵌在其他網頁中；若無法收音，請在 iframe 加上 allow="microphone"，或直接開啟此頁網址。';w.style.display='block'}}
+}
+</script>
+</body>
+</html>

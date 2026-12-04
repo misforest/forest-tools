@@ -12,7 +12,7 @@
 - **圖表**：圖表工具（10 種填表產生器＋153 張範本）、QR Code
 - **立法・提案**：立法院提案下載器（需在 GitHub Pages 版使用，資料來自 v2.ly.govapi.tw；Word 以立法院原始檔名下載，建議檔名見索引 CSV）
 - **立法・公報**：公報發言節錄器（依期間搜尋需在 GitHub Pages 版使用，資料來自 ly.govapi.tw；單份公報 .doc／.docx 兩版皆可）
-- **會議**：直播分頁錄音機（錄音需在 GitHub Pages 版以電腦版 Chrome／Edge 開啟；含 .webm 轉 .mp4）
+- **會議**：雙語即時字幕（麥克風收音、中英雙語字幕；需在 GitHub Pages 版以電腦版 Chrome 開啟，語音辨識由 Chrome 送 Google 伺服器處理，翻譯在本機）、直播分頁錄音機（錄音需在 GitHub Pages 版以電腦版 Chrome／Edge 開啟；含 .webm 轉 .mp4）
 - **其他**：彩球抽籤（個資遮罩）、面試計時器、擇日小工具、童軍繩結圖鑑、文王卦占卜、居家修繕教練
 
 ## 檔案結構
@@ -24,7 +24,7 @@
 | `dd/`、`data/diagrams.json` | 圖表工具程式與範本 |
 | `ocr/` | 掃描 PDF 轉 Word（含 Tesseract、PaddleOCR 模型，約 50 MB；`ocr/vendor/README.md` 有各元件版本與授權） |
 | `assets/` | 本署署徽（`forest-emblem.png` 原圖、`favicon-64.png`、`apple-touch-180.png`）；頁面內使用的是內嵌版本 |
-| `life/` | 擇日、文王卦、繩結、居家修繕（含 three.js 與 3D 模型） |
+| `life/` | 雙語即時字幕（captions.html）、擇日、文王卦、繩結、居家修繕（含 three.js 與 3D 模型） |
 
 上方主選單依使用者在自己裝置上開啟各工具的次數排序，紀錄只存在該瀏覽器的 localStorage（`forestMenuUse`），頁尾可重設。
 

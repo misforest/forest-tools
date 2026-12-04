@@ -1104,6 +1104,19 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 #gzRoot .result b{color:var(--g9,#174d31);background:#fff3cd}
   </style>
 </div></section>
+<!-- ============ 雙語即時字幕 ============ -->
+<section class="view" id="v-captions" hidden><div class="wrap">
+  <div class="crumb" style="margin-top:22px"><a href="#">工具總覽</a> ／ 會議・字幕</div>
+  <div class="box" id="capClaude" hidden style="border-color:var(--wood);margin-top:12px">
+    <h1 style="font-size:32px">雙語即時字幕</h1>
+    <p>用麥克風收音，即時產生中英雙語字幕，適合外賓簡報、國際會議與視訊會議。Claude 網站會封鎖麥克風，請改開工具箱的 GitHub Pages 版，用電腦版 Chrome 開啟。</p>
+    <p><a class="btn p" href="https://misforest.github.io/forest-tools/#captions" target="_blank" rel="noopener">開啟可收音的版本 ↗</a></p>
+  </div>
+  <div id="capUi">
+    <p class="note" style="margin:10px 0">限電腦版 Chrome。<b>語音辨識使用 Chrome 內建的語音服務，聲音會送到 Google 的伺服器轉成文字</b>；翻譯用 Chrome 內建翻譯，在本機完成。機敏會議請斟酌使用。投影時建議 <a href="life/captions.html" target="_blank" rel="noopener">在新分頁全螢幕開啟 ↗</a>。</p>
+    <iframe class="lifeframe" id="capFrame" data-src="life/captions.html" data-auto="0" data-noproxy="1" title="雙語即時字幕" allow="microphone; clipboard-write" style="display:block;width:100%;border:0;height:max(560px,calc(100vh - 200px));border-radius:12px"></iframe>
+  </div>
+</div></section>
 <!-- ============ 直播分頁錄音機 ============ -->
 <section class="view tool" id="v-tab-recorder" hidden><div class="wrap">
   <div class="crumb"><a href="#">工具總覽</a> ／ 會議・錄音</div>
@@ -1964,13 +1977,13 @@ function batch(text,incl,way){
 }
 
 /* ---------------- 路由與分頁 ---------------- */
-const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","scan-to-word","ly-bill-downloader","ly-gazette-excerpt","tab-recorder","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
+const ROUTES=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","draft-opinion","compare-table","opinion-history","proposal-merge","scan-to-word","ly-bill-downloader","ly-gazette-excerpt","tab-recorder","captions","good-day","knots","wen-wang","home-fix","pdf-cut","decision-split","lottery","interview-timer","qrcode"];
 
 /* ---------------- 選單：依這台裝置的使用次數排序（紀錄只存在本機瀏覽器） ---------------- */
 const MENU_N=10,MENU_KEY="forestMenuUse",MENU_DEF=["date-span","avg-pay","year-end-bonus","pension","leave","nhi","af","lottery","interview-timer","qrcode"];
 const MENU_SHORT={"date-span":"日期期間計算","avg-pay":"均俸（薪）試算","year-end-bonus":"年終工作獎金","pension":"退休金試算","leave":"休假・國旅卡","nhi":"健保・勞保","af":"AF比對",
   "lottery":"彩球抽籤","interview-timer":"面試計時器","qrcode":"QR Code","ly-bill-downloader":"提案下載器","compare-table":"條文對照表","proposal-merge":"彙整各次提案",
-  "tab-recorder":"直播錄音機","ly-gazette-excerpt":"公報節錄","opinion-history":"研析意見對照","draft-opinion":"草案意見表","decision-split":"決定書切案",
+  "tab-recorder":"直播錄音機","captions":"雙語字幕","ly-gazette-excerpt":"公報節錄","opinion-history":"研析意見對照","draft-opinion":"草案意見表","decision-split":"決定書切案",
   "scan-to-word":"掃描轉 Word","pdf-cut":"PDF 切檔壓縮","diagram":"圖表工具","good-day":"擇日","knots":"童軍繩結","wen-wang":"文王卦","home-fix":"居家修繕"};
 const menuIds=()=>TOOLS.map(t=>t[1].replace(/^#/,"")).filter(id=>MENU_SHORT[id]);
 function menuUse(){try{const o=JSON.parse(localStorage.getItem(MENU_KEY)||"{}");return o&&typeof o==="object"?o:{};}catch(e){return{};}}
@@ -2004,6 +2017,7 @@ const TOOLS=[
 ["條文對照表產生器","#compare-table",["立法/法制"],"匯入各提案三欄對照表 .docx，自動辨識提案人與會期、依條號對齊整案（含章節名、自動編號款次），產出 A3 差異對照表；另有單條手動與制定案（依內容配對）。",["立法","對照表"],1],
 ["彙整各次提案及附表修正","#proposal-merge",["立法/法制"],"匯入多份 .docx 對照表，條文與附表一併跨提案對齊併欄、逐格比對，可加說明欄與審查意見欄，產出 A3 橫式對照表。",["立法","對照表"],1],
 ["直播分頁錄音機","#tab-recorder",["會議"],"錄下直播分頁的聲音（立法院 IVOD、會議直播），每 30 分鐘自動切檔，可再轉 MP4。錄音請用 GitHub Pages 版開啟。",["會議","錄音"],1],
+["雙語即時字幕","#captions",["會議"],"麥克風收音即時產生中英雙語字幕，可切換中文、English、中英混講，附誤聽修正表與逐字稿匯出。請用 GitHub Pages 版以電腦版 Chrome 開啟。",["字幕","翻譯","會議"],1],
 ["公報發言節錄器","#ly-gazette-excerpt",["立法/法制"],"指定日期區間列出各場公報的列席與發言者，切出指定人員發言及委員提問，或以關鍵字搜尋；也可上傳單份公報 .doc／.docx 節錄。期間搜尋請用 GitHub Pages 版開啟。",["立法","公報"],1],
 ["研析意見歷次對照表","#opinion-history",["立法/法制"],"把同一草案歷次版本的條文異動與研析意見並排成 A3 表（.docx）；可載入既有歷次表再加新版本。",["法制"],1],
 ["草案意見表產生器","#draft-opinion",["立法/法制"],"把修正草案對照表加上空白「本總處意見」欄，產出 A4 意見表，格式設好供填寫。",["法制"],1],
@@ -5476,10 +5490,10 @@ function gazetteExcerptTool(){
 }
 
 /* ---------------- 生活類工具（同源內嵌頁） ---------------- */
-if(window.claude){[["swFrame","swClaude"],["hfFrame","hfClaude"]].forEach(([fi,ni])=>{const f=document.getElementById(fi);if(f)f.remove();const n=document.getElementById(ni);if(n)n.hidden=false;});}
+if(window.claude){[["swFrame","swClaude"],["hfFrame","hfClaude"],["capUi","capClaude"]].forEach(([fi,ni])=>{const f=document.getElementById(fi);if(f)f.remove();const n=document.getElementById(ni);if(n)n.hidden=false;});}
 function lifeOpen(f){if(f.dataset.on)return;f.dataset.on="1";f.addEventListener("load",()=>{let w,d;try{w=f.contentWindow;d=f.contentDocument;}catch(e){return;}if(!d)return;
   const top=y=>{const r=f.getBoundingClientRect();window.scrollTo({top:Math.max(0,window.scrollY+r.top-90+(+y||0)),behavior:"auto"});};
-  try{w.scrollTo=function(a,b){top(typeof a==="object"&&a?a.top:b);};w.scroll=w.scrollTo;w.Element.prototype.scrollIntoView=function(){const r=this.getBoundingClientRect();top(r.top);};}catch(e){}
+  if(f.dataset.noproxy!=="1")try{w.scrollTo=function(a,b){top(typeof a==="object"&&a?a.top:b);};w.scroll=w.scrollTo;w.Element.prototype.scrollIntoView=function(){const r=this.getBoundingClientRect();top(r.top);};}catch(e){}
   w.addEventListener("hashchange",()=>top(0));
   if(f.dataset.auto!=="1")return;
   const fit=()=>{const b=d.body;if(!b)return;let h=0;for(const el of b.children){const cs=w.getComputedStyle(el);if(cs.position==="fixed"||cs.display==="none")continue;const r=el.getBoundingClientRect();h=Math.max(h,r.bottom+w.scrollY+(parseFloat(cs.marginBottom)||0));}
